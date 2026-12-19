@@ -39,19 +39,46 @@ A.append(act('exit'))
 A.append(act('conditional', GroupingIdentifier=gid, WFControlFlowMode=2))
 A.append(act('setvariable', WFVariableName='VideoID', WFInput=attach(out(u_g, 'Groupe'))))
 
-# 3. Demande à YouTube (client visionOS : pas de défi JavaScript)
-body = json.dumps({'context': {'client': CLIENT}, 'videoId': 'IDID', 'contentCheckOk': True, 'racyCheckOk': True},
-                  separators=(',', ':'))
-pre, post = body.split('IDID')
-u_body = U(); A.append(act('gettext', UUID=u_body, WFTextActionText=tok(pre, var('VideoID'), post)))
+# 3. Réglages lus sur GitHub (modifiables sans réinstaller le raccourci)
+u_cfgdl = U(); A.append(act('downloadurl', UUID=u_cfgdl, WFURL='https://raw.githubusercontent.com/54s6h64wdz-web/GeneticTools/main/genetic-dl/config.json', WFHTTPMethod='GET'))
+u_cfg = U(); A.append(act('detect.dictionary', UUID=u_cfg, WFInput=attach(out(u_cfgdl, 'Contenu de l’URL'))))
+A.append(act('setvariable', WFVariableName='Config', WFInput=attach(out(u_cfg, 'Dictionnaire'))))
+def cfg(key, name):
+    u = U(); A.append(act('getvalueforkey', UUID=u, WFDictionaryKey=key, WFInput=attach(var('Config')), WFGetDictionaryValueType='Value'))
+    A.append(act('setvariable', WFVariableName=name, WFInput=attach(out(u, 'Valeur du dictionnaire'))))
+for k in ('clientName','clientVersion','deviceMake','deviceModel','osName','osVersion','userAgent','headerName'):
+    cfg(k, 'c_' + k)
+
+# 4. Demande à YouTube, corps en JSON natif
+def d_items(pairs):
+    items = []
+    for k, v in pairs:
+        if isinstance(v, list):
+            items.append({'WFItemType': 1, 'WFKey': tok(k), 'WFValue': {'Value': {'Value': {'WFDictionaryFieldValueItems': d_items(v)}, 'WFSerializationType': 'WFDictionaryFieldValue'}, 'WFSerializationType': 'WFDictionaryFieldValue'}})
+        else:
+            items.append({'WFItemType': 0, 'WFKey': tok(k), 'WFValue': tok(*v) if isinstance(v, tuple) else tok(v)})
+    return items
+client = [(k, (var('c_' + k),)) for k in ('clientName','clientVersion','deviceMake','deviceModel','osName','osVersion')] + [('hl','fr'),('gl','FR')]
+json_body = {'Value': {'WFDictionaryFieldValueItems': d_items([('context', [('client', client)]), ('videoId', (var('VideoID'),))])},
+             'WFSerializationType': 'WFDictionaryFieldValue'}
 def headers(d):
     return {'Value': {'WFDictionaryFieldValueItems': [
-        {'WFItemType': 0, 'WFKey': tok(k), 'WFValue': tok(v)} for k, v in d.items()]}, 'WFSerializationType': 'WFDictionaryFieldValue'}
+        {'WFItemType': 0, 'WFKey': tok(k), 'WFValue': tok(*v) if isinstance(v, tuple) else tok(v)} for k, v in d.items()]}, 'WFSerializationType': 'WFDictionaryFieldValue'}
 u_api = U(); A.append(act('downloadurl', UUID=u_api, WFURL='https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
-    WFHTTPMethod='POST', ShowHeaders=True, WFHTTPBodyType='File', WFRequestVariable=attach(out(u_body, 'Texte')),
-    WFHTTPHeaders=headers({'Content-Type': 'application/json', 'User-Agent': UA, 'X-YouTube-Client-Name': '101',
-                           'X-YouTube-Client-Version': '1.02', 'Origin': 'https://www.youtube.com'})))
-u_dict = U(); A.append(act('detect.dictionary', UUID=u_dict, WFInput=attach(out(u_api, 'Contenu de l’URL'))))
+    WFHTTPMethod='POST', ShowHeaders=True, WFHTTPBodyType='JSON', WFJSONValues=json_body,
+    WFHTTPHeaders=headers({'User-Agent': (var('c_userAgent'),), 'X-YouTube-Client-Name': (var('c_headerName'),),
+                           'X-YouTube-Client-Version': (var('c_clientVersion'),), 'Origin': 'https://www.youtube.com'})))
+u_raw = U(); A.append(act('gettext', UUID=u_raw, WFTextActionText=tok(out(u_api, 'Contenu de l’URL'))))
+A.append(act('setvariable', WFVariableName='Brut', WFInput=attach(out(u_raw, 'Texte'))))
+# Pas de pistes audio : on montre la réponse brute de YouTube
+c0 = U()
+A.append(act('conditional', GroupingIdentifier=c0, WFControlFlowMode=0, WFCondition=999, WFConditionalActionString='adaptiveFormats',
+             WFInput={'Type': 'Variable', 'Variable': attach(var('Brut'))}))
+A.append(act('alert', WFAlertActionTitle='YouTube a répondu sans audio', WFAlertActionCancelButtonShown=False,
+             WFAlertActionMessage=tok(var('Brut'))))
+A.append(act('exit'))
+A.append(act('conditional', GroupingIdentifier=c0, WFControlFlowMode=2))
+u_dict = U(); A.append(act('detect.dictionary', UUID=u_dict, WFInput=attach(var('Brut'))))
 A.append(act('setvariable', WFVariableName='Reponse', WFInput=attach(out(u_dict, 'Dictionnaire'))))
 u_title = U(); A.append(act('getvalueforkey', UUID=u_title, WFDictionaryKey='videoDetails.title',
                             WFInput=attach(var('Reponse')), WFGetDictionaryValueType='Value'))
@@ -86,17 +113,15 @@ A.append(act('conditional', GroupingIdentifier=c, WFControlFlowMode=2))
 c = U()
 A.append(act('conditional', GroupingIdentifier=c, WFControlFlowMode=0, WFCondition=101,
              WFInput={'Type': 'Variable', 'Variable': attach(var('AudioURL'))}))
-u_reason = U(); A.append(act('getvalueforkey', UUID=u_reason, WFDictionaryKey='playabilityStatus.reason',
-                             WFInput=attach(var('Reponse')), WFGetDictionaryValueType='Value'))
 A.append(act('alert', WFAlertActionTitle='YouTube a refusé', WFAlertActionCancelButtonShown=False,
-             WFAlertActionMessage=tok('Pas de piste audio reçue. Raison : ', out(u_reason, 'Valeur du dictionnaire'))))
+             WFAlertActionMessage=tok('Pas de piste m4a. Réponse : ', var('Brut'))))
 A.append(act('exit'))
 A.append(act('conditional', GroupingIdentifier=c, WFControlFlowMode=2))
 
 # 6. Téléchargement depuis l'iPhone
 u_url2 = U(); A.append(act('url', UUID=u_url2, WFURLActionURL=tok(var('AudioURL'))))
 u_dl = U(); A.append(act('downloadurl', UUID=u_dl, WFURL=tok(out(u_url2, 'URL')), WFHTTPMethod='GET', ShowHeaders=True,
-                         WFHTTPHeaders=headers({'User-Agent': UA})))
+                         WFHTTPHeaders=headers({'User-Agent': (var('c_userAgent'),)})))
 u_m4a = U(); A.append(act('setitemname', UUID=u_m4a, WFInput=attach(out(u_dl, 'Contenu de l’URL')),
                           WFName=tok(var('Titre'), '.m4a'), WFDontIncludeFileExtension=True))
 A.append(act('documentpicker.save', WFInput=attach(out(u_m4a, 'Renamed Item')), WFAskWhereToSave=True, WFSaveFileOverwrite=False))
