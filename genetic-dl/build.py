@@ -64,17 +64,37 @@ json_body = {'Value': {'WFDictionaryFieldValueItems': d_items([('context', [('cl
 def headers(d):
     return {'Value': {'WFDictionaryFieldValueItems': [
         {'WFItemType': 0, 'WFKey': tok(k), 'WFValue': tok(*v) if isinstance(v, tuple) else tok(v)} for k, v in d.items()]}, 'WFSerializationType': 'WFDictionaryFieldValue'}
-u_api = U(); A.append(act('downloadurl', UUID=u_api, WFURL='https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
-    WFHTTPMethod='POST', ShowHeaders=True, WFHTTPBodyType='JSON', WFJSONValues=json_body,
-    WFHTTPHeaders=headers({'User-Agent': (var('c_userAgent'),), 'X-YouTube-Client-Name': (var('c_headerName'),),
-                           'X-YouTube-Client-Version': (var('c_clientVersion'),), 'Origin': 'https://www.youtube.com'})))
-u_raw = U(); A.append(act('gettext', UUID=u_raw, WFTextActionText=tok(out(u_api, 'Contenu de l’URL'))))
-A.append(act('setvariable', WFVariableName='Brut', WFInput=attach(out(u_raw, 'Texte'))))
-# Pas de pistes audio : on montre la réponse brute de YouTube
+def request(visitor):
+    pairs = list(client)
+    hdr = {'User-Agent': (var('c_userAgent'),), 'X-YouTube-Client-Name': (var('c_headerName'),),
+           'X-YouTube-Client-Version': (var('c_clientVersion'),), 'Origin': 'https://www.youtube.com'}
+    if visitor:
+        pairs.append(('visitorData', (var('VD'),)))
+        hdr['X-Goog-Visitor-Id'] = (var('VD'),)
+    body = {'Value': {'WFDictionaryFieldValueItems': d_items([('context', [('client', pairs)]), ('videoId', (var('VideoID'),)),
+            ('playbackContext', [('contentPlaybackContext', [('html5Preference', 'HTML5_PREF_WANTS')])])])},
+            'WFSerializationType': 'WFDictionaryFieldValue'}
+    u = U(); A.append(act('downloadurl', UUID=u, WFURL='https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+        WFHTTPMethod='POST', ShowHeaders=True, WFHTTPBodyType='JSON', WFJSONValues=body, WFHTTPHeaders=headers(hdr)))
+    t = U(); A.append(act('gettext', UUID=t, WFTextActionText=tok(out(u, 'Contenu de l’URL'))))
+    A.append(act('setvariable', WFVariableName='Brut', WFInput=attach(out(t, 'Texte'))))
+
+request(False)
+# Contrôle anti-robot : on reprend l'identifiant visiteur donné par YouTube et on redemande
+cv = U()
+A.append(act('conditional', GroupingIdentifier=cv, WFControlFlowMode=0, WFCondition=999, WFConditionalActionString='adaptiveFormats',
+             WFInput={'Type': 'Variable', 'Variable': attach(var('Brut'))}))
+u_d1 = U(); A.append(act('detect.dictionary', UUID=u_d1, WFInput=attach(var('Brut'))))
+u_vd = U(); A.append(act('getvalueforkey', UUID=u_vd, WFDictionaryKey='responseContext.visitorData',
+                         WFInput=attach(out(u_d1, 'Dictionnaire')), WFGetDictionaryValueType='Value'))
+A.append(act('setvariable', WFVariableName='VD', WFInput=attach(out(u_vd, 'Valeur du dictionnaire'))))
+request(True)
+A.append(act('conditional', GroupingIdentifier=cv, WFControlFlowMode=2))
+
 c0 = U()
 A.append(act('conditional', GroupingIdentifier=c0, WFControlFlowMode=0, WFCondition=999, WFConditionalActionString='adaptiveFormats',
              WFInput={'Type': 'Variable', 'Variable': attach(var('Brut'))}))
-A.append(act('alert', WFAlertActionTitle='YouTube a répondu sans audio', WFAlertActionCancelButtonShown=False,
+A.append(act('alert', WFAlertActionTitle='YouTube a répondu sans audio (2 essais)', WFAlertActionCancelButtonShown=False,
              WFAlertActionMessage=tok(var('Brut'))))
 A.append(act('exit'))
 A.append(act('conditional', GroupingIdentifier=c0, WFControlFlowMode=2))
