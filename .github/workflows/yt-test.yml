@@ -1,0 +1,24 @@
+name: yt-test
+on:
+  push:
+    branches: [yt-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: pip install -U "yt-dlp[default]"
+      - run: sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true
+      - name: Try
+        run: |
+          set +e
+          { yt-dlp --version; deno --version | head -1;
+            for id in jNQXAC9IVRw 5qap5aO4i9A; do
+              echo "=== $id"; yt-dlp -f bestaudio -x --audio-format m4a -o "/tmp/%(id)s.%(ext)s" "https://www.youtube.com/watch?v=$id" 2>&1 | tail -15; ls -la /tmp/*.m4a 2>&1;
+            done; } > result.txt 2>&1
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add result.txt; git commit -m "result [skip ci]"; git push
