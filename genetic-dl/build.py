@@ -39,6 +39,16 @@ A.append(act('exit'))
 A.append(act('conditional', GroupingIdentifier=gid, WFControlFlowMode=2))
 A.append(act('setvariable', WFVariableName='VideoID', WFInput=attach(out(u_g, 'Groupe'))))
 
+# Choix du mode
+M_A, M_V = 'Audio (m4a)', 'Vidéo + audio (fichiers bruts)'
+mg = U()
+A.append(act('choosefrommenu', GroupingIdentifier=mg, WFControlFlowMode=0, WFMenuPrompt='Genetic DL', WFMenuItems=[M_A, M_V]))
+for title, val in ((M_A, 'audio'), (M_V, 'video')):
+    A.append(act('choosefrommenu', GroupingIdentifier=mg, WFControlFlowMode=1, WFMenuItemTitle=title))
+    u = U(); A.append(act('gettext', UUID=u, WFTextActionText=tok(val)))
+    A.append(act('setvariable', WFVariableName='Mode', WFInput=attach(out(u, 'Texte'))))
+A.append(act('choosefrommenu', GroupingIdentifier=mg, WFControlFlowMode=2))
+
 # 3. Réglages lus sur GitHub (modifiables sans réinstaller le raccourci)
 u_cfgdl = U(); A.append(act('downloadurl', UUID=u_cfgdl, WFURL='https://raw.githubusercontent.com/54s6h64wdz-web/GeneticTools/main/genetic-dl/config.json', WFHTTPMethod='GET'))
 u_cfg = U(); A.append(act('detect.dictionary', UUID=u_cfg, WFInput=attach(out(u_cfgdl, 'Contenu de l’URL'))))
@@ -107,11 +117,17 @@ u_fmts = U(); A.append(act('getvalueforkey', UUID=u_fmts, WFDictionaryKey='strea
                            WFInput=attach(var('Reponse')), WFGetDictionaryValueType='Value'))
 
 # 4. Meilleur audio AAC : itag 141 (256 kbit/s) si dispo, sinon 140 (128 kbit/s)
+u_fd = U(); A.append(act('dictionary', UUID=u_fd, WFItems={'Value': {'WFDictionaryFieldValueItems': []}, 'WFSerializationType': 'WFDictionaryFieldValue'}))
+A.append(act('setvariable', WFVariableName='Formats', WFInput=attach(out(u_fd, 'Dictionnaire'))))
 rid = U()
 A.append(act('repeat.each', GroupingIdentifier=rid, WFControlFlowMode=0, WFInput=attach(out(u_fmts, 'Valeur du dictionnaire'))))
 item = {'Type': 'Variable', 'VariableName': 'Repeat Item'}
 u_itag = U(); A.append(act('getvalueforkey', UUID=u_itag, WFDictionaryKey='itag', WFInput=attach(item), WFGetDictionaryValueType='Value'))
 u_itxt = U(); A.append(act('gettext', UUID=u_itxt, WFTextActionText=tok(out(u_itag, 'Valeur du dictionnaire'))))
+u_fu = U(); A.append(act('getvalueforkey', UUID=u_fu, WFDictionaryKey='url', WFInput=attach(item), WFGetDictionaryValueType='Value'))
+u_sd = U(); A.append(act('setvalueforkey', UUID=u_sd, WFDictionary=attach(var('Formats')), WFDictionaryKey=tok(out(u_itxt, 'Texte')),
+                         WFDictionaryValue=tok(out(u_fu, 'Valeur du dictionnaire'))))
+A.append(act('setvariable', WFVariableName='Formats', WFInput=attach(out(u_sd, 'Dictionnaire'))))
 for itag in ('141', '140'):
     c = U()
     A.append(act('conditional', GroupingIdentifier=c, WFControlFlowMode=0, WFCondition=4, WFConditionalActionString=itag,
@@ -144,7 +160,52 @@ u_dl = U(); A.append(act('downloadurl', UUID=u_dl, WFURL=tok(out(u_url2, 'URL'))
                          WFHTTPHeaders=headers({'User-Agent': (var('c_userAgent'),)})))
 u_m4a = U(); A.append(act('setitemname', UUID=u_m4a, WFInput=attach(out(u_dl, 'Contenu de l’URL')),
                           WFName=tok(var('Titre'), '.m4a'), WFDontIncludeFileExtension=True))
-A.append(act('documentpicker.save', WFInput=attach(out(u_m4a, 'Renamed Item')), WFAskWhereToSave=True, WFSaveFileOverwrite=False))
+A.append(act('appendvariable', WFVariableName='Fichiers', WFInput=attach(out(u_m4a, 'Renamed Item'))))
+
+# 7. Mode vidéo : meilleure image selon l'ordre de préférence du fichier de réglages
+cvm = U()
+A.append(act('conditional', GroupingIdentifier=cvm, WFControlFlowMode=0, WFCondition=4, WFConditionalActionString='video',
+             WFInput={'Type': 'Variable', 'Variable': attach(var('Mode'))}))
+u_pref = U(); A.append(act('getvalueforkey', UUID=u_pref, WFDictionaryKey='videoItags', WFInput=attach(var('Config')), WFGetDictionaryValueType='Value'))
+rp = U()
+A.append(act('repeat.each', GroupingIdentifier=rp, WFControlFlowMode=0, WFInput=attach(out(u_pref, 'Valeur du dictionnaire'))))
+cn = U()
+A.append(act('conditional', GroupingIdentifier=cn, WFControlFlowMode=0, WFCondition=101,
+             WFInput={'Type': 'Variable', 'Variable': attach(var('VideoURL'))}))
+u_cand = U(); A.append(act('getvalueforkey', UUID=u_cand, WFDictionaryKey=tok(item), WFInput=attach(var('Formats')), WFGetDictionaryValueType='Value'))
+ch = U()
+A.append(act('conditional', GroupingIdentifier=ch, WFControlFlowMode=0, WFCondition=100,
+             WFInput={'Type': 'Variable', 'Variable': attach(out(u_cand, 'Valeur du dictionnaire'))}))
+A.append(act('setvariable', WFVariableName='VideoURL', WFInput=attach(out(u_cand, 'Valeur du dictionnaire'))))
+A.append(act('conditional', GroupingIdentifier=ch, WFControlFlowMode=2))
+A.append(act('conditional', GroupingIdentifier=cn, WFControlFlowMode=2))
+A.append(act('repeat.each', GroupingIdentifier=rp, WFControlFlowMode=2))
+
+cv0 = U()
+A.append(act('conditional', GroupingIdentifier=cv0, WFControlFlowMode=0, WFCondition=101,
+             WFInput={'Type': 'Variable', 'Variable': attach(var('VideoURL'))}))
+A.append(act('alert', WFAlertActionTitle='Pas de vidéo', WFAlertActionCancelButtonShown=False,
+             WFAlertActionMessage="YouTube n'a pas donné de flux vidéo pour celle-ci. Je garde seulement l'audio."))
+A.append(act('conditional', GroupingIdentifier=cv0, WFControlFlowMode=1))
+u_vu = U(); A.append(act('url', UUID=u_vu, WFURLActionURL=tok(var('VideoURL'))))
+u_vdl = U(); A.append(act('downloadurl', UUID=u_vdl, WFURL=tok(out(u_vu, 'URL')), WFHTTPMethod='GET', ShowHeaders=True,
+                          WFHTTPHeaders=headers({'User-Agent': (var('c_userAgent'),)})))
+cw = U()  # extension d'après le lien (mime=video/webm ou video/mp4)
+A.append(act('conditional', GroupingIdentifier=cw, WFControlFlowMode=0, WFCondition=99, WFConditionalActionString='webm',
+             WFInput={'Type': 'Variable', 'Variable': attach(var('VideoURL'))}))
+u_e1 = U(); A.append(act('gettext', UUID=u_e1, WFTextActionText=tok('webm')))
+A.append(act('setvariable', WFVariableName='Ext', WFInput=attach(out(u_e1, 'Texte'))))
+A.append(act('conditional', GroupingIdentifier=cw, WFControlFlowMode=1))
+u_e2 = U(); A.append(act('gettext', UUID=u_e2, WFTextActionText=tok('mp4')))
+A.append(act('setvariable', WFVariableName='Ext', WFInput=attach(out(u_e2, 'Texte'))))
+A.append(act('conditional', GroupingIdentifier=cw, WFControlFlowMode=2))
+u_vn = U(); A.append(act('setitemname', UUID=u_vn, WFInput=attach(out(u_vdl, 'Contenu de l’URL')),
+                         WFName=tok(var('Titre'), ' (video).', var('Ext')), WFDontIncludeFileExtension=True))
+A.append(act('appendvariable', WFVariableName='Fichiers', WFInput=attach(out(u_vn, 'Renamed Item'))))
+A.append(act('conditional', GroupingIdentifier=cv0, WFControlFlowMode=2))
+A.append(act('conditional', GroupingIdentifier=cvm, WFControlFlowMode=2))
+
+A.append(act('documentpicker.save', WFInput=attach(var('Fichiers')), WFAskWhereToSave=True, WFSaveFileOverwrite=False))
 
 wf = {
   'WFWorkflowMinimumClientVersion': 900, 'WFWorkflowMinimumClientVersionString': '900', 'WFWorkflowClientVersion': '2607.0.5',
