@@ -45,7 +45,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <style>#top{padding-top:env(safe-area-inset-top)!important}</style>
 <header id="top"><h1><i></i><span>Vie Boutique</span></h1>
 <nav id="tabs" class="app" aria-label="Interface"><a href="#feuille">La feuille</a><a href="#frise">La frise</a><a href="#direct">Le direct</a></nav>
-<div id="acts"><button data-a="tableau" class="app imp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 15.5V4M7 8.5 12 3.5l5 5M3.5 15v5.5h17V15"/></svg>Importer</button><button data-a="equipe" class="app" id="b-eq" aria-expanded="true">Équipe</button><button data-a="partager" class="p app">Partager</button></div></header>
+<div id="acts"><button data-a="tableau" class="app imp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 15.5V4M7 8.5 12 3.5l5 5M3.5 15v5.5h17V15"/></svg>Importer</button><button data-a="partager" class="p app">Partager</button></div></header>
 
 <style>
 #depot{background:var(--o)}
@@ -85,10 +85,10 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 #sem button b{display:block;font-size:16px}@media(hover:hover){#sem button:hover{background:var(--g1)}}#sem [aria-pressed=true]{background:#000;color:#fff;border-color:var(--o)}@media(hover:hover){#sem [aria-pressed=true]:hover{background:#000}}#sem button[disabled]{color:#a0a0a0;pointer-events:none}#sem .fl{flex:0 0 44px;font-size:24px;font-weight:700}
 #jours .out{display:flex;gap:8px;align-items:center}#jours input{height:44px;border:2px solid var(--g2);padding:0 8px;background:#fff}#jours .btn{padding:8px 12px;border-color:var(--g2)}@media(hover:hover){#jours .btn:hover{border-color:#000}}
 #info{max-width:1280px;margin:12px auto 0;padding:0 20px}#info ul{list-style:none;padding:0;display:grid;gap:4px}#info li{border-left:6px solid var(--b);background:var(--g1);padding:7px 14px;font-size:15px}#info li.mal{border-color:var(--r);font-weight:700}#info li button{text-decoration:underline;text-underline-offset:3px;font-weight:700}
-@media(max-width:600px){#jours>div,#info{padding-inline:10px}#sem{flex-basis:100%}#sem .fl{flex-basis:30px}#sem button small{display:none}#jours .out{width:100%}#jours input{flex:1 1 140px}#jours .btn{padding:8px 11px}}
+@media(max-width:600px){#jours>div,#info{padding-inline:10px}#sem{flex-basis:100%}#sem .fl{flex-basis:30px}#sem button small{display:none}#jours .out{width:100%}#jours input{flex:1 1 130px}#jours #b-eq{flex:1 1 auto}#jours .btn{padding:8px 11px}}
 </style>
 <main id="app" hidden>
-<div id="jours"><div><div id="sem"></div><div class="out"><input type="date" id="date" aria-label="Aller à une date"><button class="btn" data-a="melange" title="Proposer une autre répartition">Mélanger</button><button class="btn" data-a="annuler" id="undo">Annuler</button></div></div></div>
+<div id="jours"><div><div id="sem"></div><div class="out"><input type="date" id="date" aria-label="Aller à une date"><button class="btn" data-a="equipe" id="b-eq" aria-expanded="false" aria-controls="eq"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h3M12 17h9"/><rect x="13" y="4" width="6" height="6"/><rect x="6" y="14" width="6" height="6"/></svg>Configurer</button><button class="btn" data-a="annuler" id="undo" hidden>Annuler</button></div></div></div>
 <style>
 #eq{border-bottom:1px solid var(--g2);background:var(--g1)}#eq>div{max-width:1280px;margin:auto;padding:12px 20px}
 #eq .zs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -100,12 +100,12 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 [data-tk]{user-select:none;-webkit-user-select:none}.pris{opacity:.3}
 .vise,.sheet button.vise{outline:4px solid #000!important;outline-offset:0;background:#fff!important;color:#000!important}#eq .z.vise{background:#fff0e0!important;outline-color:var(--o)!important}.fl-l.vise{outline:3px solid #000!important;outline-offset:-1px;background:#fff0e0!important}
 #fant{position:fixed;left:0;top:0;z-index:60;background:#000;color:#fff;font-weight:700;padding:8px 14px;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;border-left:8px solid var(--o)}#fant small{display:block;font-weight:400;font-size:14px;color:#ffb066}
-#eq .rg{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;font-size:15px}#eq .rg .pas{margin:0;gap:6px 14px}#eq .rg .pas button{width:38px;height:38px;background:#fff}#eq .rg .pas b{min-width:62px;font-size:16px}#eq .rg .pas span{margin-right:8px}#eq .rg .btn{min-height:38px;padding:4px 14px}#eq .rg .mot{color:var(--g3);margin-left:auto}
-#acts button[aria-expanded=true]{color:var(--o)}
+#eq .rg{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;font-size:15px}#eq .rg .pas{margin:0;gap:6px 14px}#eq .rg .pas button{width:38px;height:38px;background:#fff}#eq .rg .pas b{min-width:62px;font-size:16px}#eq .rg .pas span{margin-right:8px}#eq .rg .btn{min-height:38px;padding:4px 14px}.nw{white-space:nowrap}@media(max-width:600px){#eq .rg .btn{flex:1 1 40%}#eq .rg .k{flex-basis:100%;order:9}}#eq .mot{color:var(--g3);font-size:15px;margin-top:10px}
+#jours #b-eq{border-color:#000;position:relative}#jours #b-eq[aria-expanded=true]{background:#000;color:#fff}#b-eq.mod::after{content:"";position:absolute;right:-7px;top:-7px;width:14px;height:14px;background:var(--o);border:2px solid #fff}#eq h2{font-size:22px;letter-spacing:-.02em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}#eq:not([hidden]){animation:mt .18s ease-out}
 @media(pointer:coarse){.chip .cx{width:42px;font-size:24px}.chip .nm{min-height:44px}#eq .rg .pas button{width:42px;height:44px}#eq .rg .pas b{min-width:52px}#eq .rg .pas{gap:8px 10px}#eq .rg .btn{min-height:44px}}
-@media(max-width:820px){#eq .zs{grid-template-columns:minmax(0,1fr)}#eq .z{min-height:0}#eq>div{padding-inline:10px}#eq .rg .mot{margin:0}}
+@media(max-width:820px){#eq .zs{grid-template-columns:minmax(0,1fr)}#eq .z{min-height:0}#eq>div{padding-inline:10px}}
 </style>
-<div id="eq"></div>
+<div id="eq" hidden></div>
 <div id="info"></div>
 
 <style>
@@ -653,7 +653,7 @@ function decoder(c){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const X=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CLE='vieboutique-3', VUES=['feuille','frise','direct'];
-const S={tables:[],noms:{},caisse:{},ov:{},date:null,moi:null,demo:false,eq:innerWidth>820};
+const S={tables:[],noms:{},caisse:{},ov:{},date:null,moi:null,demo:false}; let EQ=false; /* panneau « Configurer » : toujours fermé à l'ouverture */
 let T=null,P=null,H=[],tDir=null,RECU=null; /* RECU : planning ouvert depuis un lien partagé, en lecture seule */
 const jourLong=d=>{const x=dIso(d);return `${JOURS[x.getDay()]} ${x.getDate()===1?'1er':x.getDate()} ${MOIS[x.getMonth()]}`;};
 const auj=()=>iso(new Date()), min=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
@@ -737,7 +737,7 @@ function rendre(){
   $('#sem').innerHTML=`<button class="fl" data-a="sem" data-n="-7" aria-label="Semaine précédente" ${lun<=T.debut?'disabled':''}>‹</button>`+[0,1,2,3,4,5,6].map(i=>{const d=addJ(lun,i),y=dIso(d),ok=d>=T.debut&&d<=T.fin;
     const n=ok?equipeDuJour(T,d,S.ov[d],S.noms).filter(p=>p.la).length:0;
     return `<button data-a="jour" data-d="${d}" aria-pressed="${d===S.date}" ${ok?'':'disabled'} aria-label="${jourLong(d)}">${d===auj()?'auj.':JOURS[y.getDay()].slice(0,3)+'.'}<b>${y.getDate()}</b><small>${ok?(n?n+' pers.':'fermé'):'&nbsp;'}</small></button>`;}).join('')+`<button class="fl" data-a="sem" data-n="7" aria-label="Semaine suivante" ${addJ(lun,6)>=T.fin?'disabled':''}>›</button>`;
-  const di=$('#date'); di.min=T.debut; di.max=T.fin; di.value=S.date; $('#undo').disabled=!H.length;
+  const di=$('#date'); di.min=T.debut; di.max=T.fin; di.value=S.date; $('#undo').hidden=!H.length;
   const inf=P.alertes.map(a=>`<li class="${a.n}">${X(a.m)}</li>`);
   if(S.demo) inf.unshift('<li>Équipe fictive, pour essayer. <button data-a="tableau">Déposer mon tableau de service</button></li>');
   const cap0=S.tables.find(t=>t.capture&&t.total>Object.keys(T.gens).length&&t.debut<=S.date&&S.date<=t.fin); if(cap0) inf.push(`<li>La capture montre ${Object.keys(T.gens).length} personnes sur ${+cap0.total}. <button data-a="tableau">Ajoute une capture</button> du bas de la liste pour avoir tout le monde.</li>`);
@@ -753,7 +753,7 @@ const lt=g=>P.taches.filter(t=>t.g===g).map(t=>`<div class="ta"><span>${t.t}</sp
 
 function groupesEquipe(){ const li=P.la.filter(p=>!p.h); return grp(P.la.filter(p=>p.h),p=>`${fmt(p.h.a)} – ${fmt(p.h.b)}`).concat(li.length?[[li.length>1?'Responsables':'Responsable',li]]:[]); }
 function feuille(){
-  return `<article class="sheet"><header><div><h2>${X(jourLong(P.date))}</h2>${T.site?`<p>${X(T.site)}</p>`:''}</div><div class="eqh" style="--n:${Math.ceil(groupesEquipe().length/2)}">${groupesEquipe().map(([k,q])=>`<div class="lg"><span class="n">${k}</span><span>${q.map(bP).join(', ')}</span></div>`).join('')}</div></header>
+  return `<article class="sheet"><header><div><h2>${X(jourLong(P.date))}</h2>${T.site?`<p>${X(T.site)}</p>`:''}</div><div class="eqh" style="--n:${Math.ceil(groupesEquipe().length/2)}">${groupesEquipe().map(([k,q])=>`<div class="lg"><span class="n">${k}</span><span>${q.map((p,i)=>`<span class="nw">${bP(p)}${i<q.length-1?',':''}</span>`).join(' ')}</span></div>`).join('')}</div></header>
   <div class="acc"><h3>Accueil</h3>${P.tours.map((t,i)=>`<button data-a="tour" data-tk="tour" data-id="${X(t.qui||'')}" data-i="${i}" class="${t.qui?'':'vide'}"><time class="n">${fmt(t.s)} – ${fmt(t.e)}</time><b>${t.qui?X(nomDe(t.qui)):'À pourvoir'}</b></button>`).join('')}</div>
   <div class="dr"><div class="duo"><div><h3>Ouverture</h3>${lt('Ouverture')}</div><div><h3>Journée</h3>${lt('Journée')}<h3 style="margin-top:22px">Fermeture</h3>${lt('Fermeture')}</div></div></div></article>`;
 }
@@ -812,12 +812,12 @@ function dlgTache(k,i){ const t=P.taches.find(x=>x.k===k);
   boite(`<h2 id="dt">${t.t}</h2><p>${t.tit?'Normalement un CC Pro, mais tu peux choisir quelqu’un d’autre.':'Tout le monde peut s’en charger.'}${t.comme?' D’habitude, c’est la personne qui ouvre.':''}</p>${[...P.la].sort((a,b)=>t.tit?b.tit-a.tit:0).map(p=>`<button class="li ${t.qui[i]===p.id?'on':''}" data-a="confier" data-k="${k}" data-i="${i}" data-id="${X(p.id)}"><b>${X(p.prenom)}</b><span class="d ${t.tit&&!p.tit?'mal':''}">${p.h?`${fmt(p.h.a)} – ${fmt(p.h.b)}`:'Horaires libres'}${t.tit&&!p.tit?', pas habilité':''}</span></button>`).join('')}`); }
 const debA=720, zone=p=>!p.la?'off':(p.h&&p.h.a>=debA?'a':'m');
 function rendreEquipe(){
-  const E=$('#eq'); $('#b-eq').setAttribute('aria-expanded',!!S.eq); E.hidden=!S.eq; if(!S.eq) return;
+  const E=$('#eq'), B=$('#b-eq'), O=S.ov[S.date]||{}; B.setAttribute('aria-expanded',EQ); B.classList.toggle('mod',Object.keys(O).some(k=>k!=='melange')); if(E.hidden!==!EQ) E.hidden=!EQ; if(!EQ){ E.innerHTML=''; return; }
   const c=p=>`<span class="chip ${p.la?'':'off'} ${p.modifie?'mod':''}" data-tk="eq" data-id="${X(p.id)}"><button class="nm" data-a="gens" data-id="${X(p.id)}">${X(p.prenom)}${p.retard?' ×2':''}<small class="n">${p.la?(p.h?`${fmt(p.h.a)} – ${fmt(p.h.b)}`:p.metier.nom):({repos:'Repos',ferie:'Férié',inconnu:'À vérifier'})[p.st]||'Absence'}</small></button>${p.la?`<button class="cx" data-a="absent" data-id="${X(p.id)}" title="Pas là" aria-label="${X(p.prenom)} n’est pas là">×</button>`:`<button class="cx" data-a="present" data-id="${X(p.id)}" title="Finalement présent" aria-label="${X(p.prenom)} est présent">+</button>`}</span>`;
   const z=(k,t,l)=>`<div class="z ${k}" data-zone="${k}"><h3><i></i>${t}</h3><div class="cs">${l.map(c).join('')}</div></div>`, pl=P.plage;
   const b=(k,v,n)=>`<button data-a="plage" data-b="${k}" data-n="-15" aria-label="${n} plus tôt">−</button><b class="n">${fmt(v)}</b><button data-a="plage" data-b="${k}" data-n="15" aria-label="${n} plus tard">+</button>`;
-  E.innerHTML=`<div><div class="zs">${z('m','Matin',P.la.filter(p=>zone(p)==='m'))}${z('a','Après-midi',P.la.filter(p=>zone(p)==='a'))}${z('off','Pas là',P.gens.filter(p=>!p.la&&p.st!=='rien'))}</div>
-  <div class="rg">${pl?`<div class="pas"><div><span>Accueil</span>${b('debut',pl.s,'Commencer')}</div><div><span>à</span>${b('fin',pl.e,'Finir')}</div></div>`:''}<button class="btn" data-a="plus-gens">Ajouter quelqu’un</button>${S.ov[S.date]&&Object.keys(S.ov[S.date]).length?'<button class="btn" data-a="origine">Revenir au tableau</button>':''}<span class="mot">Glisse quelqu’un sur un collègue pour échanger leurs horaires.</span></div></div>`;
+  E.innerHTML=`<div><h2>Configurer ${X(jourLong(S.date))}</h2><div class="zs">${z('m','Matin',P.la.filter(p=>zone(p)==='m'))}${z('a','Après-midi',P.la.filter(p=>zone(p)==='a'))}${z('off','Pas là',P.gens.filter(p=>!p.la&&p.st!=='rien'))}</div>
+  <div class="rg">${pl?`<div class="pas"><div><span>Accueil</span>${b('debut',pl.s,'Commencer')}</div><div><span>à</span>${b('fin',pl.e,'Finir')}</div></div>`:''}<button class="btn" data-a="melange">Mélanger l’accueil</button><button class="btn" data-a="plus-gens">Ajouter quelqu’un</button>${S.ov[S.date]&&Object.keys(S.ov[S.date]).length?'<button class="btn" data-a="origine">Revenir au tableau</button>':''}<button class="btn k" data-a="equipe">Terminé</button></div><p class="mot">Glisse quelqu’un sur un collègue pour échanger leurs horaires. Touche un prénom pour le modifier.</p></div>`;
 }
 function dlgPlus(){ const r=P.gens.filter(p=>p.st==='rien'); boite(`<h2 id="dt">Ajouter quelqu’un</h2>${r.length?`<p>Dans le tableau, mais pas prévu ce jour-là :</p>${r.map(p=>`<button class="li" data-a="venir" data-id="${X(p.id)}"><b>${X(p.prenom)} <span class="role">${p.metier.nom}</span></b><span class="d">Ajouter</span></button>`).join('')}`:''}<div class="pied"><button class="btn k" data-a="renfort">Quelqu’un d’autre</button></div>`); }
 const hh=m=>m==null?'':`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`, mh=v=>{const m=/^(\d+):(\d+)/.exec(v||'');return m?+m[1]*60+ +m[2]:null;};
@@ -899,7 +899,7 @@ function swapTours(i,j){ if(i===j) return; const x=P.tours[i].qui,y=P.tours[j].q
 function swapTaches(a,b){ const f=x=>P.taches.find(t=>t.k===x.k), x=f(a).qui[+a.i], y=f(b).qui[+b.i]; if(x===y) return; photo(); const o=ovJ(), m={...o.taches}, met=(s,v)=>{const q=[...(m[s.k]||f(s).qui)]; if(v)q[+s.i]=v; else q.splice(+s.i,1); m[s.k]=[...new Set(q)];}; met(a,y); met(b,x); o.taches=m; rendre(); toast(x&&y?`${nomDe(x)} et ${nomDe(y)} échangent leurs tâches`:'Tâche déplacée',1); }
 const recalc=()=>{ const o=ovJ(); delete o.tours; };
 const A={
-  choisir:()=>$('#fichier').click(), coller, demo, 'demo-vue':()=>{ if(!T) setTimeout(demo); else setTimeout(()=>ouvrir()); }, tableau:dlgTableau, equipe:()=>{S.eq=!S.eq;rendre();if(S.eq)$('#eq').scrollIntoView({block:'nearest'});}, absent:e=>absent(e.id), present:e=>present(e.id), 'plus-gens':dlgPlus, venir:e=>{D.close();present(e.id);}, partager:dlgPartager, fermer:()=>D.close(),
+  choisir:()=>$('#fichier').click(), coller, demo, 'demo-vue':()=>{ if(!T) setTimeout(demo); else setTimeout(()=>ouvrir()); }, tableau:dlgTableau, equipe:()=>{EQ=!EQ;rendre();if(EQ) $('#jours').scrollIntoView({behavior:'smooth',block:'start'}); else scrollTo({top:0,behavior:'smooth'});}, absent:e=>absent(e.id), present:e=>present(e.id), 'plus-gens':dlgPlus, venir:e=>{D.close();present(e.id);}, partager:dlgPartager, fermer:()=>D.close(),
   jour:e=>{S.date=e.d;tDir=null;rendre();}, sem:e=>{let d=addJ(S.date,+e.n); if(d<T.debut)d=T.debut; if(d>T.fin)d=T.fin; S.date=d;tDir=null;rendre();},
   tour:e=>dlgTour(+e.i), tache:e=>dlgTache(e.k,+e.i), gens:e=>dlgGens(e.id), prendre:e=>prendre(+e.i,e.id),
   confier:e=>confier(e.k,+e.i,e.id),
