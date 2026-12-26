@@ -80,7 +80,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <input type="file" id="fichier" accept="application/pdf,.pdf,image/*" multiple hidden>
 
 <style>
-#jours{border-bottom:1px solid var(--g2);background:#fff}#jours>div{max-width:1280px;margin:auto;padding:8px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#jours{scroll-margin-top:env(safe-area-inset-top);border-bottom:1px solid var(--g2);background:#fff}#jours>div{max-width:1280px;margin:auto;padding:8px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #sem{display:flex;flex:1 1 480px;gap:2px}#sem button{flex:1;min-height:48px;padding:5px 4px;text-align:center;font-size:14px;line-height:1.2;border-bottom:4px solid transparent}
 #sem button b{display:block;font-size:16px}@media(hover:hover){#sem button:hover{background:var(--g1)}}#sem [aria-pressed=true]{background:#000;color:#fff;border-color:var(--o)}@media(hover:hover){#sem [aria-pressed=true]:hover{background:#000}}#sem button[disabled]{color:#a0a0a0;pointer-events:none}#sem .fl{flex:0 0 44px;font-size:24px;font-weight:700}
 #jours .out{display:flex;gap:8px;align-items:center}#jours input{height:44px;border:2px solid var(--g2);padding:0 8px;background:#fff}#jours .btn{padding:8px 12px;border-color:var(--g2)}@media(hover:hover){#jours .btn:hover{border-color:#000}}
@@ -94,7 +94,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 #eq .zs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #eq .z{background:#fff;border:2px solid var(--g2);padding:8px 10px 10px;min-height:92px}#eq .z h3{font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px}#eq .z h3 i{width:14px;height:14px;background:var(--g2)}#eq .z.m h3 i{background:var(--j)}#eq .z.a h3 i{background:var(--b)}
 #eq .cs{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:stretch;border:2px solid #000;background:#fff;touch-action:none;cursor:grab}.chip .nm{padding:3px 4px 3px 9px;font-weight:700;font-size:15px;line-height:1.15;cursor:grab;min-height:36px;text-align:left}.chip small{display:block;font-weight:400;font-size:13px;color:var(--g3)}
+.chip{display:inline-flex;align-items:stretch;border:2px solid #000;background:#fff;touch-action:pan-y;-webkit-touch-callout:none;cursor:grab;transition:transform .12s}.leve{transform:scale(1.07);box-shadow:0 8px 20px rgba(0,0,0,.3);background:#fff0e0!important}.chip .pv{color:#b34700;font-weight:700}.chip .nm{padding:3px 4px 3px 9px;font-weight:700;font-size:15px;line-height:1.15;cursor:grab;min-height:36px;text-align:left}.chip small{display:block;font-weight:400;font-size:13px;color:var(--g3)}
 .chip .cx{width:30px;font-size:20px;line-height:1;text-align:center;font-weight:700;color:#000}@media(hover:hover){.chip .cx:hover{background:var(--r);color:#fff}}.chip.off{border-color:#a8a8a8}.chip.off .nm{color:#444}@media(hover:hover){.chip.off .cx:hover{background:#000}}
 .chip.mod{border-color:var(--o)}
 [data-tk]{user-select:none;-webkit-user-select:none}.pris{opacity:.3}
@@ -136,7 +136,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 .axe{border:0}.axe .pi{height:24px;background:none}.axe .pi span{position:absolute;transform:translateX(-50%);font-size:14px;color:var(--g3)}.axe .pi span:first-child{transform:none}
 .pr{position:absolute;top:19px;height:12px;background:var(--j)}.pr.s{background:var(--b)}.brf{position:absolute;top:15px;height:20px;background:#000;z-index:2}.pr.c{background:repeating-linear-gradient(90deg,#999 0 6px,transparent 6px 12px);height:4px;top:23px}
 .ps{position:absolute;top:13px;height:24px;background:#fff;border:2px dashed #888;font-size:13px;display:grid;place-items:center;white-space:nowrap;overflow:hidden;color:#444}
-.blk{position:absolute;top:4px;height:42px;background:var(--o);font-weight:700;font-size:14px;text-align:center;line-height:1.1;touch-action:none;cursor:grab;border:2px solid var(--o);white-space:nowrap;overflow:hidden}@media(hover:hover){.blk:hover{border-color:#000}}
+.blk{position:absolute;top:4px;height:42px;background:var(--o);font-weight:700;font-size:14px;text-align:center;line-height:1.1;touch-action:pan-y;-webkit-touch-callout:none;cursor:grab;border:2px solid var(--o);white-space:nowrap;overflow:hidden}@media(hover:hover){.blk:hover{border-color:#000}}
 .rel{border-top:0;border-bottom:3px solid #000;margin-bottom:4px}.rel .pi{height:56px;background:none}.rel .seg{position:absolute;top:0;bottom:4px;background:var(--o);border-right:3px solid #fff;font-weight:700;font-size:15px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px;line-height:1.2}.rel .seg small{display:block;font-weight:400;font-size:13px}@media(hover:hover){.rel .seg:hover{background:#000;color:#fff}}.seg.vide{background:repeating-linear-gradient(45deg,var(--r) 0 6px,#e05a35 6px 12px);color:#fff}@media(hover:hover){.seg.vide:hover{background:repeating-linear-gradient(45deg,var(--r) 0 6px,#e05a35 6px 12px);color:#fff}}
 .now{position:absolute;top:0;bottom:0;width:3px;background:#000;z-index:4;pointer-events:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--g3);margin:12px 0 22px}.leg i{display:inline-block;width:22px;height:12px;margin-right:7px;vertical-align:-1px}
@@ -358,7 +358,7 @@ function equipeDuJour(T,date,ov,surnoms,caisse){
     const c=(T.cases[id]||{})[date], e=E[id]||{};
     let st=c?c.st:'rien', h=null, estime=false;
     if(st==='travail'){ const k=c.h.a>=720?'a':c.h.a>=600?'j':'m'; h=completer(c.h,rang[k]); estime=!c.exact&&!c.doute; if(c.h.ps==null) rang[k]++; if(c.exact&&c.h.ps==null){h.ps=h.pe=null;} }
-    const p={id,nom:g.nom,prenom:(surnoms&&surnoms[id])||g.prenom,metier:g.metier,st,estime,modifie:!!E[id]&&!ov.fige,brut:c?c.raw:'',mentions:(T.mentions[id]||{})[date]||[]};
+    const p={id,nom:g.nom,prenom:(surnoms&&surnoms[id])||g.prenom,metier:g.metier,st,estime,modifie:!!E[id]&&!ov.fige,brut:c?c.raw:'',prevu:!c||c.st==='rien'?'pas prévu':c.st==='travail'?`${fmt(completer(c.h,0).a)} – ${fmt(completer(c.h,0).b)}`:c.st==='repos'?'repos':c.st==='cadre'?'horaires libres':c.st==='ferie'?'férié':'absence',mentions:(T.mentions[id]||{})[date]||[]};
     {const k=g.prenom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(), cf=CONF.caisse||{}; p.tit=(caisse&&caisse[id])??cf[k]??(g.metier.code==='pro');} p.acc=!estCadre(g.metier.code); p.retard=false; p.doute=!!(c&&c.doute&&!E[id]);
     if(e.st) {p.st=e.st;} if(e.h){h={...e.h};p.estime=false;}
     if(p.st==='travail'&&!h) h={a:540,ps:735,pe:795,b:1020};
@@ -575,19 +575,27 @@ async function lireImage(bmp,z,ocr,avance){
   for(let k=-40;k<60;k++){const c=X0+k*pas;if(c-pas*.42>=gauche-3&&c+pas*.42<=W+3)J.push({x:c,d:iso(new Date(D0.dt.getFullYear(),D0.dt.getMonth(),D0.dt.getDate()+k))});}
   if(!J.length) throw new Error('jours');
 
+  /* le calendrier a sa propre position verticale, souvent décalée de celle des noms :
+     on cherche SES lignes et on les associe dans l'ordre à celles de la liste */
+  const gd=Math.round(gauche)+5, dr=W-4, tr=new Float32Array(H+80);
+  for(let y=y0+3;y<H-3;y++){ let n=0,t=0; for(let x=gd;x<dr;x+=2){t++;const l=lum(x,y);if(lum(x,y-2)-l>9&&lum(x,y+2)-l>9)n++;} tr[y]=n/t; }
+  const traits=[...lignes.slice(1).map(l=>l[0]-1),lignes[lignes.length-1][1]], note=s=>{ let v=0,n=0; for(const y of traits){const q=Math.round(y+s); if(q<y0+4||q>H-5) continue; n++; v+=Math.max(tr[q-1],tr[q],tr[q+1]);} return n>=Math.max(1,traits.length*.5)?v/n:-1; };
+  let dec=0, bn=-1; for(let s=-Math.round(hl*1.5);s<=hl*1.5;s++){ const v=note(s)-Math.abs(s)/hl*.03; if(v>bn){bn=v;dec=s;} }
+  if(bn<.12) dec=0;
+
   /* noms et métiers */
   const fl=lignes.map(([a])=>[a+1,Math.min(H,a+hl-1)]), ctr=(i)=>lignes[i][1]-lignes[i][0]>hl*1.5?[(lignes[i][0]+lignes[i][1]-hl)/2,(lignes[i][0]+lignes[i][1]+hl)/2]:[lignes[i][0],lignes[i][0]+hl];
   const vg=(c,i)=>{const [a,b]=ctr(i);return vignette(c[0]+1,a+2,c[1]-2,b-3,fond(c[0]+2,a+2,c[1]-2,b-3));};
   const noms=await lire(lignes.map((_,i)=>vg(cols[0],i)),{},'Lecture des noms'), mets=await lire(lignes.map((_,i)=>vg(cols[1],i)),{},'Lecture des métiers');
 
   /* cases : couleur, fusion sur plusieurs jours, puis texte */
-  const cases=[]; const blanc=c=>Math.min(...c)>232||(c[1]>=c[0]&&c[1]>c[2]&&c[1]>235&&c[2]>175&&c[0]>190);
+  const cases=[], hors=[]; const blanc=c=>Math.min(...c)>232||(c[1]>=c[0]&&c[1]>c[2]&&c[1]>235&&c[2]>175&&c[0]>190);
   const genre=c=>{const [r,g,b]=c;if(blanc(c))return'blanc';if(r>205&&g>75&&b<70&&g-b>40&&r-g>60&&g<170)return'orange';if(r>130&&r>g+65&&r>b+65&&Math.abs(g-b)<45)return'rouge';if(r>190&&g>185&&b<r-45&&r>=g-14)return'jaune';if(b>r+15&&b>g-12)return b-r>90?'ferie':'repos';if(g>r+15&&g>b+40)return'vert';if(Math.max(r,g,b)-Math.min(r,g,b)<16)return r<160?'gris':'cea';return'autre';};
-  lignes.forEach(([a,b],li)=>{ const ya=a+2, yb=a+hl-3; let k=0;
+  lignes.forEach(([a0,b0],li)=>{ const a=a0+dec, b=b0+dec, ya=Math.max(y0+2,a+2), yb=Math.min(H-1,a+hl-3); let k=0; if(yb-ya<hl*.45){ hors.push(li); return; } const coupe=ya-(a+2)>2||a+hl-3-yb>2; /* ligne en partie cachée : à vérifier */
     while(k<J.length){ const xg=J[k].x-pas/2, ci=x=>fond(x+pas*.1,ya+hl*.2,x+pas*.9,yb-hl*.2), F=ci(xg), G=genre(F); let f=k;
       if(G!=='blanc'&&G!=='rouge'&&G!=='jaune') while(f+1<J.length){ const xe=J[f].x+pas/2; if(dist(ci(xe),F)>16) break; let n=0,t=0; for(let x=Math.round(xe)-3;x<=Math.round(xe)+3;x++)for(let y=Math.round(ya+hl*.3);y<yb-hl*.3;y++){t++;if(dist(at(x,y),F)<30)n++;} if(n/t<.9) break; f++; }
-      cases.push({li,k,f,F,G,xg,xd:J[f].x+pas/2,ya,yb}); k=f+1; }
-    if(b-a>hl*1.5) for(let k=0;k<J.length;k++){ const xg=J[k].x-pas/2, y=a+hl, F=fond(xg+pas*.12,y+2,xg+pas*.88,Math.min(b,y+hl)-3), G=genre(F); let r=0,t=0; for(let yy=Math.round(y+3);yy<Math.min(b,y+hl)-4;yy+=2)for(let x=Math.round(xg+pas*.15);x<xg+pas*.85;x+=2){t++;const c=at(x,yy);if(c[0]>c[1]+45&&c[0]>c[2]+45)r++;} if(r/t>.5) cases.push({li,k,f:k,F,G:'extra',xg,xd:J[k].x+pas/2,ya:y+2,yb:Math.min(b,y+hl)-3}); }
+      cases.push({li,k,f,F,G,coupe,xg,xd:J[f].x+pas/2,ya,yb}); k=f+1; }
+    if(b-a>hl*1.5) for(let k=0;k<J.length;k++){ const xg=J[k].x-pas/2, y=a+hl, F=fond(xg+pas*.12,y+2,xg+pas*.88,Math.min(b,y+hl)-3), G=genre(F); let r=0,t=0; for(let yy=Math.round(y+3);yy<Math.min(b,y+hl,H)-4;yy+=2)for(let x=Math.round(xg+pas*.15);x<xg+pas*.85;x+=2){t++;const c=at(x,yy);if(c[0]>c[1]+45&&c[0]>c[2]+45)r++;} if(r/t>.5) cases.push({li,k,f:k,F,G:'extra',xg,xd:J[k].x+pas/2,ya:y+2,yb:Math.min(b,y+hl,H)-3}); }
   });
   /* on serre la vignette sur la pastille de couleur (le texte touche ses bords) */
   const serre=c=>{ if(c.G==='blanc'||c.G==='extra') return [c.xg+2,c.ya,c.xd-2,c.yb]; const ok=(x,y)=>dist(at(Math.min(W-1,Math.max(0,Math.round(x))),Math.min(H-1,Math.round(y))),c.F)<40; let y1=c.ya-3,y2=c.yb+2; const pl=y=>{let n=0,t=0;for(let x=c.xg+4;x<c.xd-4;x+=1){t++;if(ok(x,y))n++;}return n/t;}; while(y1<c.yb&&pl(y1)<.25)y1++; while(y2>y1&&pl(y2)<.25)y2--; if(y2-y1<hl*.55){y1=c.ya-1;y2=c.yb;} return [c.xg+1,y1+1,c.xd-1,y2]; };
@@ -607,7 +615,8 @@ async function lireImage(bmp,z,ocr,avance){
 
   const mt=new Date(), R={edition:iso(mt)+' '+mt.toTimeString().slice(0,5),debut:J[0].d,fin:J[J.length-1].d,site:'',capture:true,gens:{},cases:{},notes:{},mentions:{},doutes:0};
   const ids=lignes.map((_,i)=>{ const n=noms[i].replace(/[|_\[\]{}]/g,' ').replace(/\s*\(.*$/,'').replace(/[^\p{L}' -]/gu,'').replace(/\s+/g,' ').trim(); if((n.match(/\p{L}/gu)||[]).length<4) return null; const id=n.toUpperCase(); let mm=nu(mets[i]).replace(/[^A-Z ]/g,'').trim(), b=null; ['CC ALT','CC PRO','CC','RB ADJ','RB','ALD'].forEach(v=>{const e=lev(mm,v);if(!b||e<b[1])b=[v,e];}); if(!b||b[1]>2)b=['']; R.gens[id]={id,nom:n,prenom:lirePrenom(n),metier:metier(b[0])}; R.cases[id]={}; return id; });
-  cases.forEach(c=>{ const id=ids[c.li]; if(!id) return; if(c.x!=null){ const h=c.x.match(/(\d\d)[.,:h ]?(\d\d)\D+(\d\d)[.,:h ]?(\d\d)/), v=h?+h[1]*60+ +h[2]:null; R.notes[J[c.k].d]={ferme:v>=600&&v<=1260&&v%15===0?v:null,raw:c.x}; return; } if(c.v) for(let k=c.k;k<=c.f;k++){R.cases[id][J[k].d]=c.v;if(c.v.doute)R.doutes++;} });
+  cases.forEach(c=>{ const id=ids[c.li]; if(!id) return; if(c.x!=null){ const h=c.x.match(/(\d\d)[.,:h ]?(\d\d)\D+(\d\d)[.,:h ]?(\d\d)/), v=h?+h[1]*60+ +h[2]:null; R.notes[J[c.k].d]={ferme:v>=600&&v<=1260&&v%15===0?v:null,raw:c.x}; return; } if(c.v&&c.coupe&&c.v.st==='travail') c.v.doute=true; if(c.v) for(let k=c.k;k<=c.f;k++){R.cases[id][J[k].d]=c.v;if(c.v.doute)R.doutes++;} });
+  hors.forEach(li=>{ if(ids[li]){ delete R.gens[ids[li]]; delete R.cases[ids[li]]; } }); R.decalage=dec;
   if(!Object.keys(R.gens).length) throw new Error('capture');
   /* « 18 employé(s) » dans le titre : la capture montre-t-elle tout le monde ? */
   const hautT=toile(W*2,Math.max(8,yh)*2); hautT.getContext('2d').drawImage(base,0,0,W,Math.max(4,yh),0,0,hautT.width,hautT.height);
@@ -769,7 +778,7 @@ function frise(){
   <div class="fl-l rel"><div style="font-weight:700;font-size:17px;line-height:1.15">Accueil<span class="role">le relais du jour</span></div><div class="pi">${P.tours.map((t,i)=>`<button class="seg ${t.qui?'':'vide'}" data-a="tour" data-tk="tour" data-id="${X(t.qui||'')}" data-i="${i}" style="${lg(t.s,t.e)}" aria-label="Tour de ${fmt(t.s)} à ${fmt(t.e)}">${t.qui?X(nomDe(t.qui)):'?'}<small class="n">${fmt(t.s)}</small></button>`).join('')}${now}</div></div>
   ${P.la.map(p=>`<div class="fl-l" data-ligne="${X(p.id)}"><button data-a="gens" data-tk="eq" data-id="${X(p.id)}">${X(p.prenom)}${p.modifie?' *':''}<span class="role">${p.metier.nom}${p.retard?', en retard':''}</span></button><div class="pi">${p.h?`<i class="pr ${p.h.a>=720?'s':''}" style="${lg(p.h.a,p.h.b)}"></i>${dispo(p)>p.h.a?`<i class="brf" title="Brief" style="${lg(p.h.a,dispo(p))}"></i>`:''}${p.h.ps!=null?`<span class="ps" style="${lg(p.h.ps,p.h.pe)}">pause</span>`:''}`:`<i class="pr c" style="${lg(ax[0],ax[1])}"></i>`}${P.tours.map((t,i)=>t.qui===p.id?`<button class="blk n" data-a="tour" data-tk="tour" data-id="${X(p.id)}" data-i="${i}" style="${lg(t.s,t.e)}" aria-label="Tour de ${X(p.prenom)}, ${fmt(t.s)} à ${fmt(t.e)}">${fmt(t.s)}<span><br>${fmt(t.e)}</span></button>`:'').join('')}${now}</div></div>`).join('')}</div>
   ${pas.length?`<div class="pasla"><span>Pas là :</span>${pas.map(bP).join('')}</div>`:''}
-  <div class="leg"><span><i style="background:var(--o)"></i>Accueil, à glisser sur une autre ligne</span><span><i style="background:var(--j)"></i>Présence du matin</span><span><i style="background:var(--b)"></i>Présence de l’après-midi</span><span><i style="background:#000"></i>Brief</span><span>* modifié à la main</span></div>
+  <div class="leg"><span><i style="background:var(--o)"></i>Accueil, ${tactile?'à maintenir puis glisser':'à glisser'} sur une autre ligne</span><span><i style="background:var(--j)"></i>Présence du matin</span><span><i style="background:var(--b)"></i>Présence de l’après-midi</span><span><i style="background:#000"></i>Brief</span><span>* modifié à la main</span></div>
   <div class="t3">${['Ouverture','Journée','Fermeture'].map(g=>`<div><h3>${g}</h3>${lt(g)}</div>`).join('')}</div>`;
 }
 
@@ -813,11 +822,11 @@ function dlgTache(k,i){ const t=P.taches.find(x=>x.k===k);
 const debA=720, zone=p=>!p.la?'off':(p.h&&p.h.a>=debA?'a':'m');
 function rendreEquipe(){
   const E=$('#eq'), B=$('#b-eq'), O=S.ov[S.date]||{}; B.setAttribute('aria-expanded',EQ); B.classList.toggle('mod',Object.keys(O).some(k=>k!=='melange')); if(E.hidden!==!EQ) E.hidden=!EQ; if(!EQ){ E.innerHTML=''; return; }
-  const c=p=>`<span class="chip ${p.la?'':'off'} ${p.modifie?'mod':''}" data-tk="eq" data-id="${X(p.id)}"><button class="nm" data-a="gens" data-id="${X(p.id)}">${X(p.prenom)}${p.retard?' ×2':''}<small class="n">${p.la?(p.h?`${fmt(p.h.a)} – ${fmt(p.h.b)}`:p.metier.nom):({repos:'Repos',ferie:'Férié',inconnu:'À vérifier'})[p.st]||'Absence'}</small></button>${p.la?`<button class="cx" data-a="absent" data-id="${X(p.id)}" title="Pas là" aria-label="${X(p.prenom)} n’est pas là">×</button>`:`<button class="cx" data-a="present" data-id="${X(p.id)}" title="Finalement présent" aria-label="${X(p.prenom)} est présent">+</button>`}</span>`;
+  const c=p=>`<span class="chip ${p.la?'':'off'} ${p.modifie?'mod':''}" data-tk="eq" data-id="${X(p.id)}"><button class="nm" data-a="gens" data-id="${X(p.id)}">${X(p.prenom)}${p.retard?' ×2':''}<small class="n">${p.la?(p.h?`${fmt(p.h.a)} – ${fmt(p.h.b)}`:p.metier.nom):({repos:'Repos',ferie:'Férié',inconnu:'À vérifier'})[p.st]||'Absence'}</small>${p.modifie&&!p.id.startsWith('+')&&p.prevu!==(p.la?(p.h?`${fmt(p.h.a)} – ${fmt(p.h.b)}`:'horaires libres'):p.st==='repos'?'repos':'absence')?`<small class="pv n">prévu : ${p.prevu}</small>`:''}</button>${p.la?`<button class="cx" data-a="absent" data-id="${X(p.id)}" title="Pas là" aria-label="${X(p.prenom)} n’est pas là">×</button>`:`<button class="cx" data-a="present" data-id="${X(p.id)}" title="Finalement présent" aria-label="${X(p.prenom)} est présent">+</button>`}</span>`;
   const z=(k,t,l)=>`<div class="z ${k}" data-zone="${k}"><h3><i></i>${t}</h3><div class="cs">${l.map(c).join('')}</div></div>`, pl=P.plage;
   const b=(k,v,n)=>`<button data-a="plage" data-b="${k}" data-n="-15" aria-label="${n} plus tôt">−</button><b class="n">${fmt(v)}</b><button data-a="plage" data-b="${k}" data-n="15" aria-label="${n} plus tard">+</button>`;
   E.innerHTML=`<div><h2>Configurer ${X(jourLong(S.date))}</h2><div class="zs">${z('m','Matin',P.la.filter(p=>zone(p)==='m'))}${z('a','Après-midi',P.la.filter(p=>zone(p)==='a'))}${z('off','Pas là',P.gens.filter(p=>!p.la&&p.st!=='rien'))}</div>
-  <div class="rg">${pl?`<div class="pas"><div><span>Accueil</span>${b('debut',pl.s,'Commencer')}</div><div><span>à</span>${b('fin',pl.e,'Finir')}</div></div>`:''}<button class="btn" data-a="melange">Mélanger l’accueil</button><button class="btn" data-a="plus-gens">Ajouter quelqu’un</button>${S.ov[S.date]&&Object.keys(S.ov[S.date]).length?'<button class="btn" data-a="origine">Revenir au tableau</button>':''}<button class="btn k" data-a="equipe">Terminé</button></div><p class="mot">Glisse quelqu’un sur un collègue pour échanger leurs horaires. Touche un prénom pour le modifier.</p></div>`;
+  <div class="rg">${pl?`<div class="pas"><div><span>Accueil</span>${b('debut',pl.s,'Commencer')}</div><div><span>à</span>${b('fin',pl.e,'Finir')}</div></div>`:''}<button class="btn" data-a="melange">Mélanger l’accueil</button><button class="btn" data-a="plus-gens">Ajouter quelqu’un</button>${S.ov[S.date]&&Object.keys(S.ov[S.date]).length?'<button class="btn" data-a="origine">Revenir au tableau</button>':''}<button class="btn k" data-a="equipe">Terminé</button></div><p class="mot">${tactile?'Pour échanger deux personnes, maintiens le doigt sur l’une et glisse-la sur l’autre.':'Glisse quelqu’un sur un collègue pour échanger leurs horaires.'} Touche un prénom pour le modifier.</p></div>`;
 }
 function dlgPlus(){ const r=P.gens.filter(p=>p.st==='rien'); boite(`<h2 id="dt">Ajouter quelqu’un</h2>${r.length?`<p>Dans le tableau, mais pas prévu ce jour-là :</p>${r.map(p=>`<button class="li" data-a="venir" data-id="${X(p.id)}"><b>${X(p.prenom)} <span class="role">${p.metier.nom}</span></b><span class="d">Ajouter</span></button>`).join('')}`:''}<div class="pied"><button class="btn k" data-a="renfort">Quelqu’un d’autre</button></div>`); }
 const hh=m=>m==null?'':`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`, mh=v=>{const m=/^(\d+):(\d+)/.exec(v||'');return m?+m[1]*60+ +m[2]:null;};
@@ -951,14 +960,19 @@ function effet(s,d){
   if(s.tk==='ta'&&d.tk==='ta') return s.id===d.id?null:[n?`Échanger avec ${n}`:nt(),()=>swapTaches(s,d)];
   return d.tk==='tour'?[`Prend l’accueil de ${h(d.i)}`,()=>prendre(+d.i,s.id)]:[`Prend : ${nt()}`,()=>confier(d.k,+d.i,s.id)];
 }
-const finG=()=>{ if(!G) return; G.e.classList.remove('pris'); if(G.c) G.c.classList.remove('vise'); if(G.f) G.f.remove(); document.documentElement.style.cursor=''; G=null; };
-document.addEventListener('pointerdown',e=>{ if(RECU) return; const t=e.target.closest('#app [data-tk]'); if(!t||e.button||!e.isPrimary||e.target.closest('.cx')||!t.dataset.id) return; if(e.pointerType==='touch'&&!t.matches('.chip,.blk')) return; G={e:t,s:{...t.dataset},x:e.clientX,y:e.clientY}; });
+const finG=()=>{ if(!G) return; clearTimeout(G.tm); G.e.classList.remove('pris','leve'); if(G.c) G.c.classList.remove('vise'); if(G.f) G.f.remove(); document.documentElement.style.cursor=''; G=null; };
+document.addEventListener('pointerdown',e=>{ if(RECU) return; const t=e.target.closest('#app [data-tk]'); if(!t||e.button||!e.isPrimary||e.target.closest('.cx')||!t.dataset.id) return; const doigt=e.pointerType==='touch'; if(doigt&&!t.matches('.chip,.blk')) return; G={e:t,s:{...t.dataset},x:e.clientX,y:e.clientY,pret:!doigt};
+  /* au doigt : il faut maintenir un instant, sinon faire défiler la page déplacerait quelqu'un */
+  if(doigt){ const g=G; g.tm=setTimeout(()=>{ if(G===g){ g.pret=1; g.e.classList.add('leve'); if(navigator.vibrate) try{navigator.vibrate(15);}catch(_){} } },300); } });
+document.addEventListener('touchmove',e=>{ if(G&&G.pret) e.preventDefault(); },{passive:false});
+document.addEventListener('contextmenu',e=>{ if(tactile&&e.target.closest('[data-tk]')) e.preventDefault(); });
 document.addEventListener('pointermove',e=>{ if(!G) return;
+  if(!G.pret){ if(Math.hypot(e.clientX-G.x,e.clientY-G.y)>9) finG(); return; }
   if(!G.f){ if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6) return; G.f=document.createElement('div'); G.f.id='fant'; document.body.append(G.f); G.e.classList.add('pris'); document.documentElement.style.cursor='grabbing'; }
   const c=cible(e.clientX,e.clientY), ef=c&&effet(G.s,lireC(c)); if(G.c&&G.c!==c) G.c.classList.remove('vise'); G.c=ef?c:null; G.a=ef&&ef[1]; if(G.c) G.c.classList.add('vise');
   G.f.innerHTML=`${X(nomDe(G.s.id))}${ef?`<small>${X(ef[0])}</small>`:''}`; const w=G.f.offsetWidth; G.f.style.transform=`translate(${Math.min(innerWidth-w-8,e.clientX+14)}px,${e.clientY+14}px)`;
   if(e.clientY<60) scrollBy(0,-14); else if(e.clientY>innerHeight-50) scrollBy(0,14); });
-addEventListener('pointerup',()=>{ if(!G) return; const a=G.f&&G.a; if(G.f){ saute=1; setTimeout(()=>saute=0,0); } finG(); if(a) a(); });
+addEventListener('pointerup',()=>{ if(!G) return; const a=G.f&&G.a; if(G.f){ saute=1; setTimeout(()=>saute=0,G.tm?60:0); } finG(); if(a) a(); });
 addEventListener('pointercancel',finG); addEventListener('keydown',e=>{ if(e.key==='Escape') finG(); });
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('click',e=>{ if(saute){ saute=0; e.stopImmediatePropagation(); e.preventDefault(); } },true);
