@@ -69,7 +69,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <section id="depot"><div id="drop"><div>
 <h2>Dépose ton tableau de service</h2>
 <p>Le PDF de PLASMA, ou une simple capture d’écran du planning. La journée se prépare toute seule, et tu corriges ce que tu veux. Le fichier est lu ici, sur ton appareil. Il n’est envoyé nulle part.</p>
-<div class="row"><button class="btn k" data-a="choisir">Choisir un fichier</button><button class="btn" data-a="demo">Essayer avec une équipe fictive</button></div>
+<div class="row"><button class="btn k" data-a="coller">Coller une capture</button><button class="btn k" data-a="choisir">Choisir un fichier</button><button class="btn" data-a="demo">Essayer avec une équipe fictive</button></div>
 <div id="lect" hidden aria-live="polite"><span></span><div><i></i></div></div><div id="err" hidden role="alert"></div>
 </div><div id="dess" aria-hidden="true"></div></div></section>
 <section id="trois"><h2>Trois façons de voir la journée</h2><div class="c">
@@ -174,6 +174,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}dialog[open]{animation:mt .18s ease-o
 .f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.f4 label,.ff label{font-size:14px;font-weight:700;display:grid;gap:4px}.dg input:not([type=checkbox]),.dg select{height:46px;font-size:16px;-webkit-appearance:none;appearance:none;text-align:left;border:2px solid #000;padding:0 8px;background:#fff;width:100%}
 .deux{display:grid;grid-template-columns:1fr 1fr;margin:14px 0}.deux label{border:2px solid #000;min-height:46px;display:grid;place-items:center;font-weight:700;cursor:pointer}.deux label+label{border-left:0}.deux input{position:absolute;opacity:0;width:1px!important;height:1px!important}.deux label:has(:checked){background:#000;color:#fff}.deux label:has(:focus-visible){outline:3px solid var(--o)}
 .ck{display:flex;gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--g2);cursor:pointer}.ck input{width:22px;height:22px;accent-color:#000;flex:none}
+.zcol{border:3px dashed #000;min-height:110px;padding:16px;font-size:17px;display:grid;place-items:center;text-align:center;caret-color:var(--o);margin-top:6px}.zcol:focus{outline:4px solid var(--o)}
 .pied{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.dg pre{white-space:pre-wrap;font:15px/1.45 inherit;font-family:inherit;background:var(--g1);padding:14px;max-height:240px;overflow:auto;margin:12px 0}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;display:flex;gap:18px;align-items:center;font-weight:700;z-index:20;width:max-content;max-width:calc(100vw - 20px)}#toast button{color:var(--o);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 @media(max-width:480px){.dg{padding:18px 16px}.f4{grid-template-columns:1fr 1fr}}
@@ -681,6 +682,17 @@ async function lecteurImage(){ if(!OCR) throw new Error('ocr'); if(!window.Tesse
   return {fin:()=>w.terminate(), lire:async(c,o)=>{ await w.setParameters({tessedit_pageseg_mode:o.psm,tessedit_char_whitelist:o.liste,user_defined_dpi:'150'}); return (await w.recognize(c)).data; }}; }
 const ERR={ lib:'Le lecteur n’a pas pu se charger. Vérifie la connexion internet, puis réessaie.', ocr:'La lecture des captures fonctionne depuis la version en ligne ou le lanceur.', format:'Je ne reconnais pas ce PDF. Il faut l’export « Tableau de service » de PLASMA, pas un scan.', capture:'Je ne retrouve pas le tableau sur cette image. Fais une vraie capture d’écran (pas une photo), avec la colonne des noms et la ligne des jours visibles.', jours:'Je n’arrive pas à lire les jours en haut du tableau. Garde la ligne « Lu 28, Ma 29… » visible, puis refais la capture.' };
 let occupe=false;
+/* bouton « Coller » : lit l'image copiée. Si le navigateur refuse, une zone où coller à la main prend le relais. */
+async function coller(){
+  let l; try{ l=await navigator.clipboard.read(); }catch(_){ return zoneColler(); }
+  for(const i of l){ const t=i.types.find(x=>/^image\//.test(x)); if(t){ const b=await i.getType(t); return deposer([new File([b],'capture.'+(t.split('/')[1]||'png'),{type:t})]); } }
+  for(const i of l) if(i.types.includes('text/plain')&&lienColle(await (await i.getType('text/plain')).text())) return;
+  zoneColler('Il n’y a pas d’image copiée. Copie d’abord la capture du planning, puis recommence.');
+}
+/* un lien de planning partagé peut aussi être collé : pratique dans l'appli installée */
+function lienColle(t){ const m=/#(j-[\w-]{20,})/.exec(t||''); if(!m) return false; if(D.open) D.close(); if(location.hash==='#'+m[1]) recevoir(); else location.hash=m[1]; return true; }
+function zoneColler(m){ boite(`<h2 id="dt">Coller la capture</h2><p>${X(m||'Colle ici la capture que tu viens de copier.')}</p><div class="zcol" id="zcol" contenteditable="true" role="textbox" aria-label="Zone où coller la capture">${tactile?'Appui long ici, puis « Coller »':'Clique ici, puis Ctrl + V'}</div><div class="pied"><button class="btn" data-a="choisir">Choisir un fichier</button></div>`);
+  const z=$('#zcol'); z.addEventListener('beforeinput',e=>{ if(!/paste/i.test(e.inputType)) e.preventDefault(); }); if(!tactile) z.focus(); }
 async function deposer(files){
   if(occupe) return; const tous=[...files], img=f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name), pdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
   files=tous.filter(f=>img(f)||pdf(f)); const L=$('#lect'),E=$('#err'); E.hidden=true; if(D.open) D.close();
@@ -825,7 +837,7 @@ function dlgPartager(){ if(!P.la.length){ toast('Personne de prévu ce jour-là,
   /* l'image est prête avant le clic : le partage s'ouvre alors sans attente */
   dessin().toBlob(b=>{ IMG=b; const x=$('#b-env'); if(x) x.disabled=false; },'image/png'); }
 function dlgTableau(){ if(!T){ $('#fichier').click(); return; }
-  boite(`<h2 id="dt">Tableau de service</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux ajouter des PDF ou des captures : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="choisir">${S.demo?'Déposer mon tableau':'Ajouter un PDF ou une capture'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
+  boite(`<h2 id="dt">Tableau de service</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux ajouter des PDF ou des captures : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="coller">Coller une capture</button><button class="btn" data-a="choisir">${S.demo?'Déposer mon tableau':'Choisir un fichier'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
 
 /* ---------- partage ---------- */
 function message(){ const n=q=>q.map(nomDe).join(' et ')||'à choisir';
@@ -882,7 +894,7 @@ function swapTours(i,j){ if(i===j) return; const x=P.tours[i].qui,y=P.tours[j].q
 function swapTaches(a,b){ const f=x=>P.taches.find(t=>t.k===x.k), x=f(a).qui[+a.i], y=f(b).qui[+b.i]; if(x===y) return; photo(); const o=ovJ(), m={...o.taches}, met=(s,v)=>{const q=[...(m[s.k]||f(s).qui)]; if(v)q[+s.i]=v; else q.splice(+s.i,1); m[s.k]=[...new Set(q)];}; met(a,y); met(b,x); o.taches=m; rendre(); toast(x&&y?`${nomDe(x)} et ${nomDe(y)} échangent leurs tâches`:'Tâche déplacée',1); }
 const recalc=()=>{ const o=ovJ(); delete o.tours; };
 const A={
-  choisir:()=>$('#fichier').click(), demo, 'demo-vue':()=>{ if(!T) setTimeout(demo); else setTimeout(()=>ouvrir()); }, tableau:dlgTableau, equipe:()=>{S.eq=!S.eq;rendre();if(S.eq)$('#eq').scrollIntoView({block:'nearest'});}, absent:e=>absent(e.id), present:e=>present(e.id), 'plus-gens':dlgPlus, venir:e=>{D.close();present(e.id);}, partager:dlgPartager, fermer:()=>D.close(),
+  choisir:()=>$('#fichier').click(), coller, demo, 'demo-vue':()=>{ if(!T) setTimeout(demo); else setTimeout(()=>ouvrir()); }, tableau:dlgTableau, equipe:()=>{S.eq=!S.eq;rendre();if(S.eq)$('#eq').scrollIntoView({block:'nearest'});}, absent:e=>absent(e.id), present:e=>present(e.id), 'plus-gens':dlgPlus, venir:e=>{D.close();present(e.id);}, partager:dlgPartager, fermer:()=>D.close(),
   jour:e=>{S.date=e.d;tDir=null;rendre();}, sem:e=>{let d=addJ(S.date,+e.n); if(d<T.debut)d=T.debut; if(d>T.fin)d=T.fin; S.date=d;tDir=null;rendre();},
   tour:e=>dlgTour(+e.i), tache:e=>dlgTache(e.k,+e.i), gens:e=>dlgGens(e.id), prendre:e=>prendre(+e.i,e.id),
   confier:e=>confier(e.k,+e.i,e.id),
@@ -916,7 +928,7 @@ addEventListener('dragover',e=>{ if([...e.dataTransfer.types].includes('Files'))
 addEventListener('dragleave',e=>{ if(!e.relatedTarget) $('#depot').classList.remove('sur'); });
 addEventListener('drop',e=>{ e.preventDefault(); $('#depot').classList.remove('sur'); if(e.dataTransfer.files.length) deposer(e.dataTransfer.files); });
 /* coller une capture (Windows + Maj + S, puis Ctrl + V) */
-addEventListener('paste',e=>{ const f=[...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); deposer(f); } });
+addEventListener('paste',e=>{ const f=[...(e.clipboardData?.files||[])], z=e.target.closest&&e.target.closest('#zcol'); if(f.length){ e.preventDefault(); deposer(f); } else if(z||!/INPUT|TEXTAREA/.test(e.target.tagName)){ if(z) e.preventDefault(); if(!lienColle(e.clipboardData?.getData('text/plain'))&&z) z.textContent='Ce n’est pas une image. Copie la capture, puis colle-la ici.'; } });
 addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT/.test(e.target.tagName)&&T){ e.preventDefault(); A.annuler(); } });
 /* ---------- glisser-déposer, commun à toutes les vues ---------- */
 let G=null, saute=0;
