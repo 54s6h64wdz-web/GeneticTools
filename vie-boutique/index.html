@@ -38,14 +38,14 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 #top :focus-visible{outline-color:var(--o)}
 #top h1{font-size:18px;line-height:1.1;display:flex;align-items:center;gap:12px}#top h1 i{width:26px;height:26px;background:var(--o)}
 #tabs{display:flex;margin:auto}#tabs a{color:#fff;text-decoration:none;font-weight:700;padding:16px 18px 13px;border-bottom:4px solid transparent}@media(hover:hover){#tabs a:hover{color:var(--o)}}#tabs a[aria-current]{border-color:var(--o);color:var(--o)}
-#acts{display:flex;gap:4px}#acts button{font-weight:700;padding:0 14px;min-height:44px}@media(hover:hover){#acts button:hover{color:var(--o)}}#acts .p{background:var(--o);color:#000}@media(hover:hover){#acts .p:hover{background:#fff;color:#000}}
-@media(max-width:820px){#top{padding:0}#top h1{padding:10px 16px}#acts{margin-left:auto}#acts button{padding:0 11px}#tabs{order:3;width:100%;background:#1c1c1c}#tabs a{flex:1;text-align:center;padding:11px 4px 8px}}
+#acts{display:flex;gap:4px}#acts button{font-weight:700;padding:0 14px;min-height:44px}@media(hover:hover){#acts button:hover{color:var(--o)}}#acts .imp{display:flex;align-items:center;gap:8px;border:2px solid #fff;margin:6px 6px 6px 0;min-height:44px}#acts .p{background:var(--o);color:#000}@media(hover:hover){#acts .p:hover{background:#fff;color:#000}}
+@media(max-width:820px){#top{padding:0}#top h1{padding:10px 16px}#acts{margin-left:auto}#acts button{padding:0 11px}#acts .imp{margin:4px 2px 4px 0;gap:6px;padding:0 10px}#tabs{order:3;width:100%;background:#1c1c1c}#tabs a{flex:1;text-align:center;padding:11px 4px 8px}}
 @media(max-width:430px){#top h1 span{display:none}}
 </style>
 <style>#top{padding-top:env(safe-area-inset-top)!important}</style>
 <header id="top"><h1><i></i><span>Vie Boutique</span></h1>
 <nav id="tabs" class="app" aria-label="Interface"><a href="#feuille">La feuille</a><a href="#frise">La frise</a><a href="#direct">Le direct</a></nav>
-<div id="acts"><button data-a="tableau" class="app">Tableau</button><button data-a="equipe" class="app" id="b-eq" aria-expanded="true">Équipe</button><button data-a="partager" class="p app">Partager</button></div></header>
+<div id="acts"><button data-a="tableau" class="app imp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 15.5V4M7 8.5 12 3.5l5 5M3.5 15v5.5h17V15"/></svg>Importer</button><button data-a="equipe" class="app" id="b-eq" aria-expanded="true">Équipe</button><button data-a="partager" class="p app">Partager</button></div></header>
 
 <style>
 #depot{background:var(--o)}
@@ -837,7 +837,7 @@ function dlgPartager(){ if(!P.la.length){ toast('Personne de prévu ce jour-là,
   /* l'image est prête avant le clic : le partage s'ouvre alors sans attente */
   dessin().toBlob(b=>{ IMG=b; const x=$('#b-env'); if(x) x.disabled=false; },'image/png'); }
 function dlgTableau(){ if(!T){ $('#fichier').click(); return; }
-  boite(`<h2 id="dt">Tableau de service</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux ajouter des PDF ou des captures : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="coller">Coller une capture</button><button class="btn" data-a="choisir">${S.demo?'Déposer mon tableau':'Choisir un fichier'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
+  boite(`<h2 id="dt">Importer un planning</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux ajouter des PDF ou des captures : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="coller">Coller une capture</button><button class="btn" data-a="choisir">${S.demo?'Déposer mon tableau':'Choisir un fichier'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
 
 /* ---------- partage ---------- */
 function message(){ const n=q=>q.map(nomDe).join(' et ')||'à choisir';
