@@ -109,7 +109,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <div id="info"></div>
 
 <style>
-#recu{max-width:1220px;margin:14px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}#recu a{color:#000;font-weight:700;text-underline-offset:4px;min-height:44px;display:flex;align-items:center}@media(max-width:600px){#recu{padding:0 10px}}
+#recu{max-width:1280px;margin:auto;padding:9px 20px;font-size:14px;color:var(--g3)}#recu2{max-width:1280px;margin:auto;padding:0 20px 40px}@media(max-width:760px){#recu,#recu2{padding-inline:12px}}.recu #v-direct{margin-top:0}.recu #info{display:none}
 .recu .sheet button,.recu .blk,.recu [data-tk]{cursor:pointer;touch-action:auto}.recu #jours,.recu #eq,.recu .pasla{display:none}
 #v-feuille{padding:20px;background:#fff}
 .sheet{max-width:1180px;margin:auto;background:#fff;border:2px solid #000;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
@@ -151,7 +151,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 #v-direct{margin-top:12px}
 .dir{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);min-height:410px}
 .dir .main{background:var(--o);padding:26px max(20px,calc((100vw - 1240px)/2)) 24px;padding-right:28px;display:flex;flex-direction:column}
-.dir .main p{font-size:22px;font-weight:700}.dir .main .qui{font-size:clamp(60px,11.5vw,150px);font-weight:700;letter-spacing:-.055em;line-height:.95;margin:10px 0 10px;overflow-wrap:anywhere}@media(hover:hover){.dir .main .qui:hover{text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:10px}}
+.dir .main p{font-size:22px;font-weight:700}.pt{display:inline-block;width:14px;height:14px;border-radius:50%;background:#000;margin-right:10px;animation:pt 1.6s infinite}@keyframes pt{50%{opacity:.2}}.dir .main .qui{font-size:clamp(60px,11.5vw,150px);font-weight:700;letter-spacing:-.055em;line-height:.95;margin:10px 0 10px;overflow-wrap:anywhere}@media(hover:hover){.dir .main .qui:hover{text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:10px}}
 .dir .jau{height:12px;background:rgba(0,0,0,.18);margin:14px 0 20px}.dir .jau i{display:block;height:100%;background:#000}.dir .suite{margin-top:auto;font-size:24px;line-height:1.25}
 .dir .cote{background:#000;color:#fff;padding:26px max(20px,calc((100vw - 1240px)/2)) 24px 28px}.dir .cote h3{color:var(--o);font-size:18px;margin:0 0 6px}.dir .cote ul{list-style:none;padding:0;margin:0 0 20px;font-size:20px;line-height:1.35}.dir .cote li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #444;padding:5px 0}.dir .cote li span{color:#bbb;font-size:16px}
 .tps,.moi{max-width:1280px;margin:auto;padding:20px 20px 0}.tps .lig{display:flex;gap:14px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.tps output{font-size:26px;font-weight:700;letter-spacing:-.02em}
@@ -163,6 +163,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 </style>
 <section id="v-direct"></section>
 <section id="v-moi" class="moi" hidden></section>
+<div id="recu2" hidden><button class="btn" data-a="quitter">Préparer mon propre planning</button></div>
 </main>
 
 <style>
@@ -400,7 +401,9 @@ function calculTours(gens,plage,graine){
   const N=jet.length, S=amp/15, ideal=amp/N, mask=1<<N;
   const lo=Math.max(30,Math.floor(ideal/15)*15-15), hi=Math.min(105,Math.ceil(ideal/15)*15+15);
   const prem=jet.map((j,i)=>j.k?jet.findIndex(x=>x.p===j.p&&x.k===0):-1), dbl=jet.map(j=>jet.filter(x=>x.p===j.p).length>1);
-  const co=new Float32Array((S+1)*mask).fill(1e9), av=new Int32Array((S+1)*mask).fill(-1); co[0]=0;
+  /* état du calcul : (heure, tours déjà faits, dernier passé). Le dernier n'est suivi que si quelqu'un fait deux tours. */
+  const L=dbl.some(Boolean)&&N<=11?N+1:1, dn=i=>L>1?i+1:0, TT=mask*L;
+  const co=new Float32Array((S+1)*TT).fill(1e9), av=new Int32Array((S+1)*TT).fill(-1); co[0]=0;
   const seulTit=(p,s,e)=>{ if(!p.tit) return 0; for(let t=s;t<e;t+=15) if(!gens.some(o=>o!==p&&o.la&&(o.tit&&libre(o,t,t+15)))) return 1; return 0; };
   const opts=[]; /* opts[t][i] = [[pas,cout]...] */
   for(let t=0;t<S;t++) opts.push(jet.map(j=>{
@@ -413,17 +416,19 @@ function calculTours(gens,plage,graine){
       if(s===j.p.h.pe) c+=1.5;
       o.push([d/15,c]);
     } return o; }));
-  for(let t=0;t<S;t++) for(let m=0;m<mask;m++){
-    const v=co[t*mask+m]; if(v>=1e9) continue;
-    const g=(t+1)*mask+m; if(v+60<co[g]){co[g]=v+60;av[g]=t*mask+m;}
+  for(let t=0;t<S;t++) for(let m=0;m<mask;m++) for(let z=0;z<L;z++){
+    const ici=(t*mask+m)*L+z, v=co[ici]; if(v>=1e9) continue;
+    const g=((t+1)*mask+m)*L; if(v+140<co[g]){co[g]=v+140;av[g]=ici;} /* 15 min sans personne : très pénalisé */
+    const dern=z?jet[z-1].p:null;
     for(let i=0;i<N;i++){ if(m>>i&1||(prem[i]>=0&&!(m>>prem[i]&1))) continue;
-      for(const [n,c] of opts[t][i]){ const q=(t+n)*mask+(m|1<<i); if(v+c<co[q]){co[q]=v+c;av[q]=t*mask+m;} } }
+      const suite=jet[i].p===dern?45:0; /* deux tours d'affilée : seulement pour éviter un trou */
+      for(const [n,c] of opts[t][i]){ const q=((t+n)*mask+(m|1<<i))*L+dn(i), w=v+c+suite; if(w<co[q]){co[q]=w;av[q]=ici;} } }
   }
   let best=-1,bv=1e9;
-  for(let m=0;m<mask;m++){ let r=0; for(let i=0;i<N;i++) if(!(m>>i&1)) r+=40; const v=co[S*mask+m]+r; if(v<bv){bv=v;best=S*mask+m;} }
-  const out=[];
-  while(best>0){ const a=av[best]; if(a<0) break; const t1=Math.floor(best/mask),t0=Math.floor(a/mask),d=(best%mask)^(a%mask);
-    out.unshift({s:plage.s+t0*15,e:plage.s+t1*15,qui:d?jet[Math.log2(d)].p.id:null}); best=a; }
+  for(let m=0;m<mask;m++){ let r=0; for(let i=0;i<N;i++) if(!(m>>i&1)) r+=40; for(let z=0;z<L;z++){ const k=(S*mask+m)*L+z, v=co[k]+r; if(v<bv){bv=v;best=k;} } }
+  const out=[], lit=k=>{const x=Math.floor(k/L);return [Math.floor(x/mask),x%mask];};
+  while(best>0){ const a=av[best]; if(a<0) break; const [t1,m1]=lit(best),[t0,m0]=lit(a),d=m1^m0;
+    out.unshift({s:plage.s+t0*15,e:plage.s+t1*15,qui:d?jet[31-Math.clz32(d)].p.id:null}); best=a; }
   return out.reduce((r,x)=>{const l=r[r.length-1]; if(l&&!l.qui&&!x.qui) l.e=x.e; else r.push(x); return r;},[]);
 }
 
@@ -718,14 +723,14 @@ function ouvrir(d){ T=fusionner(S.tables); const a=auj();
   S.date=d||(S.date&&S.date>=T.debut&&S.date<=T.fin?S.date:(a>=T.debut&&a<=T.fin?a:T.debut)); tDir=null;
   $('#accueil').hidden=true; $('#app').hidden=false; $$('.app').forEach(b=>b.hidden=false); if(!VUES.includes(location.hash.slice(1))) history.replaceState(null,'','#'+vue()); rendre(); window.scrollTo(0,0); }
 function recevoir(){ let r; try{ r=decoder(location.hash.slice(3)); }catch(_){ RECU=null; history.replaceState(null,'',location.pathname+location.search); if(S.tables.length) ouvrir(); else montrerAccueil(); boite('<h2 id="dt">Lien incomplet</h2><p>Ce lien de planning a été coupé en route. Demande à la personne de te le renvoyer, ou de t’envoyer l’image.</p>'); return; }
-  RECU={...r,vue:'feuille'}; if(S.moi0===undefined) S.moi0=S.moi; S.moi=null; T=r.T; tDir=null; if(D.open) D.close(); $('#accueil').hidden=true; $('#app').hidden=false; $$('.app').forEach(b=>b.hidden=!/^tabs$/.test(b.id)&&b.dataset.a!=='partager'); rendre(); scrollTo(0,0); }
+  RECU={...r,vue:'direct'}; if(S.moi0===undefined) S.moi0=S.moi; S.moi=null; T=r.T; tDir=null; if(D.open) D.close(); $('#accueil').hidden=true; $('#app').hidden=false; $$('.app').forEach(b=>b.hidden=!/^tabs$/.test(b.id)&&b.dataset.a!=='partager'); rendre(); scrollTo(0,0); }
 function montrerAccueil(){ $('#accueil').hidden=false; $('#app').hidden=true; $$('.app').forEach(b=>b.hidden=true); $$('#tabs a').forEach(a=>a.removeAttribute('aria-current')); }
 
 /* ---------- rendu ---------- */
 function rendre(){
   if(!T) return; const vu=vue(); if(!RECU) S.vue=vu; P=RECU?planDuJour(T,RECU.date,RECU.ov,{},RECU.caisse):planDuJour(T,S.date,S.ov[S.date],S.noms,S.caisse); garder();
-  document.body.classList.toggle('recu',!!RECU); $('#recu').hidden=!RECU; $('#v-moi').hidden=!(RECU&&vu!=='direct'&&P.la.length);
-  if(RECU){ $('#info').innerHTML=''; $$('#tabs a').forEach(a=>a.hash==='#'+vu?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#recu').innerHTML=`<span>Planning partagé le ${X(RECU.le)}</span><a href="#" data-a="quitter">Ouvrir Vie Boutique</a>`; VUES.forEach(v=>$('#v-'+v).hidden=v!==vu); $('#v-'+vu).innerHTML=({feuille,frise,direct})[vu](); if(vu!=='direct') $('#v-moi').innerHTML=blocMoi(); return; }
+  document.body.classList.toggle('recu',!!RECU); $('#recu').hidden=$('#recu2').hidden=!RECU; $('#v-moi').hidden=!(RECU&&vu!=='direct'&&P.la.length);
+  if(RECU){ $('#info').innerHTML=''; $$('#tabs a').forEach(a=>a.hash==='#'+vu?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#recu').textContent=`Planning partagé le ${RECU.le}${P.date<auj()?'. Attention, cette journée est passée.':''}`; VUES.forEach(v=>$('#v-'+v).hidden=v!==vu); $('#v-'+vu).innerHTML=({feuille,frise,direct})[vu](); if(vu!=='direct') $('#v-moi').innerHTML=blocMoi(); return; }
   rendreEquipe();
   $$('#tabs a').forEach(a=>a.hash==='#'+S.vue?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const x=dIso(S.date), lun=addJ(S.date,-((x.getDay()+6)%7));
@@ -769,15 +774,15 @@ function frise(){
 }
 
 function direct(){
-  const fin=P.plage?P.plage.e:1140, deb=P.plage?P.plage.s:570, live=tDir==null&&P.date===auj()&&min()>=deb-60&&min()<fin+90, t=tDir??(live?min():deb);
+  const fin=P.plage?P.plage.e:1140, deb=P.plage?P.plage.s:570, live=tDir==null&&P.date===auj(), t=tDir??(live?min():deb);
   const i=P.tours.findIndex(x=>t>=x.s&&t<x.e), c=P.tours[i], su=P.tours.find(x=>x.s>t&&x.qui), h=P.la.filter(p=>p.h);
   const enP=h.filter(p=>p.h.ps!=null&&t>=p.h.ps&&t<p.h.pe), surf=P.la.filter(p=>(!p.h||(t>=p.h.a&&t<p.h.b))&&!enP.includes(p)&&!(c&&c.qui===p.id)), av=h.filter(p=>p.h.a>t);
   const L=(l,f)=>l.map(p=>`<li>${bP(p)}<span>${f(p)}</span></li>`).join('');
   const m=P.par[S.moi]&&P.par[S.moi].la?P.par[S.moi]:null;
-  return `<div class="dir"><div class="main"><p>${live?'À l’accueil maintenant':`À l’accueil ${P.date===auj()?'':jourLong(P.date)+' '}à ${fmt(t)}`}</p>
+  return `<div class="dir"><div class="main"><p>${live?`<i class="pt"></i>${t<deb||t>=fin?'En direct':'À l’accueil maintenant'}`:`À l’accueil ${P.date===auj()?'':(P.date===addJ(auj(),1)?'demain':jourLong(P.date))+' '}à ${fmt(t)}`}</p>
   <div><button class="qui" ${c?`data-a="tour" data-i="${i}"`:'disabled'}>${c?(c.qui?X(nomDe(c.qui)):'Personne'):(t<deb?'Pas encore ouvert':'Terminé')}</button></div>
-  ${c?`<p class="n">${fmt(c.s)} – ${fmt(c.e)}, encore ${c.e-t} min</p><div class="jau"><i style="width:${(t-c.s)/(c.e-c.s)*100}%"></i></div>`:''}
-  <p class="suite">${su?`Ensuite ${X(nomDe(su.qui))}, à ${fmt(su.s)}`:'Dernier tour de la journée'}</p></div>
+  ${c?`<p class="n">${fmt(c.s)} – ${fmt(c.e)}${live?`, encore ${c.e-t} min`:''}</p><div class="jau"><i style="width:${(t-c.s)/(c.e-c.s)*100}%"></i></div>`:''}
+  <p class="suite">${su?`Ensuite ${X(nomDe(su.qui))}, à ${fmt(su.s)}`:(t>=fin?'L’accueil est fini pour aujourd’hui':'Dernier tour de la journée')}</p></div>
   <div class="cote"><h3>Sur la surface</h3><ul>${L(surf,p=>p.h?t<dispo(p)?`en brief jusqu’à ${fmt(dispo(p))}`:`jusqu’à ${fmt(p.h.ps!=null&&t<p.h.ps?p.h.ps:p.h.b)}`:p.metier.nom)||'<li>Personne</li>'}</ul>${enP.length?`<h3>En pause</h3><ul>${L(enP,p=>`retour à ${fmt(p.h.pe)}`)}</ul>`:''}${av.length?`<h3>Arrivent plus tard</h3><ul>${L(av,p=>`à ${fmt(p.h.a)}`)}</ul>`:''}</div></div>
   <div class="tps"><div class="lig"><output class="n">${fmt(t)}</output>${!live&&P.date===auj()?'<button class="btn" data-a="live">Revenir à maintenant</button>':''}<span class="role" style="font-size:15px">Fais glisser pour voir un autre moment</span></div>
   <div class="bande">${P.tours.map((x,k)=>`<span class="${k===i?'on':''} ${x.qui?'':'vide'}" style="left:${(x.s-deb)/(fin-deb)*100}%;width:${(x.e-x.s)/(fin-deb)*100}%">${x.qui?X(nomDe(x.qui)):'?'}</span>`).join('')}</div>
@@ -908,7 +913,7 @@ const A={
   'copier-moi':()=>{const p=P.par[S.moi];copier([`${p.prenom}, ${jourLong(P.date)}`,...etapes(p).map(e=>`${e.h} : ${e.t}`)].join('\n'),'Journée copiée');},
   moi:e=>{S.moi=S.moi===e.id?null:e.id;rendre();}, live:()=>{tDir=null;rendre();},
   vider:()=>{ try{localStorage.removeItem(CLE);}catch(_){} Object.assign(S,{tables:[],noms:{},caisse:{},ov:{},date:null,moi:null,demo:false});T=P=null;H=[];D.close();montrerAccueil();window.scrollTo(0,0); },
-  quitter:()=>{ RECU=null; T=P=null; S.moi=S.moi0??null; delete S.moi0; tDir=null; document.body.classList.remove('recu'); $('#v-moi').hidden=$('#recu').hidden=true; history.replaceState(null,'',location.pathname+location.search); if(S.tables.length) ouvrir(); else montrerAccueil(); scrollTo(0,0); },
+  quitter:()=>{ RECU=null; T=P=null; S.moi=S.moi0??null; delete S.moi0; tDir=null; document.body.classList.remove('recu'); $('#v-moi').hidden=$('#recu').hidden=$('#recu2').hidden=true; history.replaceState(null,'',location.pathname+location.search); if(S.tables.length) ouvrir(); else montrerAccueil(); scrollTo(0,0); },
   'copier-lien':()=>copier(lienJour(),'Lien copié, colle-le où tu veux'),
 };
 const LIBRES=['moi','copier-moi','live','partager','fermer','copier','copier-lien','image','envoyer','imprimer','quitter'];
@@ -957,7 +962,9 @@ addEventListener('pointerup',()=>{ if(!G) return; const a=G.f&&G.a; if(G.f){ sau
 addEventListener('pointercancel',finG); addEventListener('keydown',e=>{ if(e.key==='Escape') finG(); });
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('click',e=>{ if(saute){ saute=0; e.stopImmediatePropagation(); e.preventDefault(); } },true);
-setInterval(()=>{ if(T&&!D.open&&!G&&P.date===auj()&&vue()!=='feuille'&&tDir==null) rendre(); },60000);
+setInterval(()=>{ if(T&&!D.open&&!G&&P.date===auj()&&vue()!=='feuille'&&tDir==null) rendre(); },15000);
+/* téléphone sorti de veille : on se recale tout de suite sur l'heure */
+for(const k of ['visibilitychange','pageshow','focus']) (k==='visibilitychange'?document:window).addEventListener(k,()=>{ if(!document.hidden&&T&&!D.open&&!G&&P&&P.date===auj()&&vue()!=='feuille'&&tDir==null) rendre(); });
 
 /* appli installée : l'outil s'ouvre aussi sans réseau (toujours la version en ligne si elle répond) */
 if(/\.github\.io$/.test(location.hostname)&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
