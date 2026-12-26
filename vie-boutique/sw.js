@@ -6,6 +6,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  /* les lecteurs (PDF, captures) ne changent pas : on garde la copie du téléphone */
+  if (/\/(ocr\/|pdf\.)/.test(u.pathname)) return e.respondWith(caches.open(C).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })));
   const page = e.request.mode === 'navigate';
   e.respondWith((async () => {
     const c = await caches.open(C);

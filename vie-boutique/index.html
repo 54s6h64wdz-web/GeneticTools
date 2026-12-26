@@ -65,8 +65,8 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <main id="accueil">
 <section id="depot"><div id="drop"><div>
 <h2>Dépose ton tableau de service</h2>
-<p>Le PDF PLASMA tel quel : un jour, une semaine ou l’année entière. La journée se prépare toute seule, et tu corriges ce que tu veux. Le fichier est lu ici, sur ton poste. Il n’est envoyé nulle part.</p>
-<div class="row"><button class="btn k" data-a="choisir">Choisir le PDF</button><button class="btn" data-a="demo">Essayer avec une équipe fictive</button></div>
+<p>Le PDF de PLASMA, ou une simple capture d’écran du planning. La journée se prépare toute seule, et tu corriges ce que tu veux. Le fichier est lu ici, sur ton appareil. Il n’est envoyé nulle part.</p>
+<div class="row"><button class="btn k" data-a="choisir">Choisir un fichier</button><button class="btn" data-a="demo">Essayer avec une équipe fictive</button></div>
 <div id="lect" hidden aria-live="polite"><span></span><div><i></i></div></div><div id="err" hidden role="alert"></div>
 </div><div id="dess" aria-hidden="true"></div></div></section>
 <section id="trois"><h2>Trois façons de voir la journée</h2><div class="c">
@@ -74,7 +74,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <a href="#frise" data-a="demo-vue"><b>La frise</b>Toute l’équipe sur une ligne de temps. On attrape un tour d’accueil et on le dépose sur quelqu’un d’autre.<br><u>Ouvrir la frise</u></a>
 <a href="#direct" data-a="demo-vue"><b>Le direct</b>Qui est à l’accueil maintenant, qui prend la suite, qui est en pause. Et chacun retrouve sa propre journée.<br><u>Ouvrir le direct</u></a>
 </div></section></main>
-<input type="file" id="fichier" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fichier" accept="application/pdf,.pdf,image/*" multiple hidden>
 
 <style>
 #jours{border-bottom:1px solid var(--g2);background:#fff}#jours>div{max-width:1280px;margin:auto;padding:8px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -312,12 +312,12 @@ async function lirePDF(data,pdfjs,avance){
    d'un tableau court quand le tableau long annonce la même heure d'arrivée. */
 function fusionner(liste){
   const o={debut:'',fin:'',site:'',gens:{},cases:{},notes:{},mentions:{},edition:''};
-  [...liste].sort((a,b)=>a.edition<b.edition?-1:1).forEach(T=>{
+  [...liste].sort((a,b)=>a.edition.localeCompare(b.edition)).forEach(T=>{
     if(!o.debut||T.debut<o.debut)o.debut=T.debut; if(T.fin>o.fin)o.fin=T.fin;
     o.site=T.site||o.site; o.edition=T.edition; Object.assign(o.gens,T.gens);
     for(const id in T.cases){const c=o.cases[id]=o.cases[id]||{};
       for(const d in T.cases[id]){const n=T.cases[id][d],v=c[d];
-        if(v&&v.exact&&!n.exact&&v.st===n.st&&v.h&&n.h&&v.h.a===n.h.a) continue; c[d]=n;}}
+        if(v&&n.doute&&!v.doute) continue; if(v&&v.exact&&!n.exact&&v.st===n.st&&v.h&&n.h&&v.h.a===n.h.a) continue; c[d]=n;}}
     for(const d in T.notes){ if(T.notes[d].ferme!=null||!o.notes[d]) o.notes[d]=T.notes[d]; }
     for(const id in T.mentions) o.mentions[id]=Object.assign(o.mentions[id]||{},T.mentions[id]);
   });
@@ -347,9 +347,9 @@ function equipeDuJour(T,date,ov,surnoms,caisse){
     const g=T.gens[id]||{id,nom:E[id].prenom,prenom:E[id].prenom,metier:METIERS.map(x=>x[1]).find(m=>m.code===E[id].metier)||METIERS[2][1]};
     const c=(T.cases[id]||{})[date], e=E[id]||{};
     let st=c?c.st:'rien', h=null, estime=false;
-    if(st==='travail'){ const k=c.h.a>=720?'a':c.h.a>=600?'j':'m'; h=completer(c.h,rang[k]); estime=!c.exact; if(c.h.ps==null) rang[k]++; if(c.exact&&c.h.ps==null){h.ps=h.pe=null;} }
+    if(st==='travail'){ const k=c.h.a>=720?'a':c.h.a>=600?'j':'m'; h=completer(c.h,rang[k]); estime=!c.exact&&!c.doute; if(c.h.ps==null) rang[k]++; if(c.exact&&c.h.ps==null){h.ps=h.pe=null;} }
     const p={id,nom:g.nom,prenom:(surnoms&&surnoms[id])||g.prenom,metier:g.metier,st,estime,modifie:!!E[id],brut:c?c.raw:'',mentions:(T.mentions[id]||{})[date]||[]};
-    {const k=g.prenom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(), cf=CONF.caisse||{}; p.tit=(caisse&&caisse[id])??cf[k]??(g.metier.code==='pro');} p.acc=!estCadre(g.metier.code); p.retard=false;
+    {const k=g.prenom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(), cf=CONF.caisse||{}; p.tit=(caisse&&caisse[id])??cf[k]??(g.metier.code==='pro');} p.acc=!estCadre(g.metier.code); p.retard=false; p.doute=!!(c&&c.doute&&!E[id]);
     if(e.st) {p.st=e.st;} if(e.h){h={...e.h};p.estime=false;}
     if(p.st==='travail'&&!h) h={a:540,ps:735,pe:795,b:1020};
     for(const k of ['acc','retard']) if(e[k]!=null) p[k]=e[k];
@@ -464,9 +464,142 @@ function planDuJour(T,date,ov,surnoms,caisse){
     const sans=la.filter(p=>p.acc&&!tours.some(t=>t.qui===p.id)); if(sans.length) A.push({n:'info',m:`Sans tour d’accueil : ${sans.map(p=>p.prenom).join(', ')}.`});
     for(const [k,l] of [['o1','ouvrir'],['f1','fermer']]){const q=taches.find(t=>t.k===k).qui[0]; if(!q||(!par[q].tit&&!va(ov.taches&&ov.taches[k]).length)) A.push({n:'mal',m:`Personne d’habilité pour ${l} la caisse${q?` (${par[q].prenom} par défaut)`:''}.`});}
   }
+  const dt=gens.filter(p=>p.doute); if(dt.length) A.push({n:'mal',m:`Mal lu sur la capture, à vérifier : ${dt.map(p=>p.prenom).join(', ')}. Ouvre sa fiche et valide pour confirmer.`});
   const inc=gens.filter(p=>p.st==='inconnu'); if(inc.length) A.push({n:'mal',m:`Case non reconnue pour ${inc.map(p=>`${p.prenom} (« ${p.brut} »)`).join(', ')}. Ouvre sa fiche pour corriger.`});
   return {date,gens,par,la,plage,tours,taches,alertes:A,estime:la.some(p=>p.estime)};
 }
+/* ============================================================
+   MOTEUR 3 : lecture d'une capture d'écran du planning PLASMA
+   Le quadrillage et les couleurs donnent les cases, la reconnaissance
+   de texte (Tesseract, sur l'appareil) donne les noms et les horaires.
+   ============================================================ */
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q;}return p[b.length];};
+const nu=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+function toile(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;}
+
+async function lireCapture(fichier,ocr,avance){
+  const bmp=await createImageBitmap(fichier); let z=1;
+  /* le quadrillage est cherché à plusieurs tailles, puis l'image est ramenée à des lignes d'environ 24 pixels */
+  for(let essai=0;essai<4;essai++){ try{ return await lireImage(bmp,z,ocr,avance); }catch(e){ if(e.echelle&&essai<3){ z*=e.echelle; continue; } if(e.message==='capture'&&essai<3){ z=[.6,.4,1.7][essai]; continue; } throw e; } }
+}
+async function lireImage(bmp,z,ocr,avance){
+  const W=Math.round(bmp.width*z), H=Math.round(bmp.height*z), base=toile(W,H), bx=base.getContext('2d',{willReadFrequently:true});
+  bx.imageSmoothingQuality='high'; bx.drawImage(bmp,0,0,W,H); const px=bx.getImageData(0,0,W,H).data, at=(x,y)=>{const i=(y*W+x)*4;return [px[i],px[i+1],px[i+2]];}, lum=(x,y)=>{const i=(y*W+x)*4;return .3*px[i]+.59*px[i+1]+.11*px[i+2];};
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  /* couleur dominante d'une zone */
+  const fond=(x0,y0,x1,y1)=>{const m=new Map();for(let y=Math.round(y0);y<y1;y++)for(let x=Math.round(x0);x<x1;x++){const c=at(x,y),k=((c[0]+16)>>5)<<8|((c[1]+16)>>5)<<4|(c[2]+16)>>5;const e=m.get(k)||[0,0,0,0];e[0]++;e[1]+=c[0];e[2]+=c[1];e[3]+=c[2];m.set(k,e);}let b=[0];for(const e of m.values())if(e[0]>b[0])b=e;return [b[1]/b[0],b[2]/b[0],b[3]/b[0]];};
+  /* traits : un pixel nettement plus sombre que ses voisins de part et d'autre */
+  const groupe=(l,g)=>l.reduce((r,v)=>{const d=r[r.length-1];if(d&&v[0]-d[d.length-1][0]<=g)d.push(v);else r.push([v]);return r;},[]).map(g=>g.reduce((a,b)=>b[1]>a[1]?b:a)[0]);
+  const d=2, hz=[]; const xa=Math.round(W*.012), xb=Math.round(Math.max(W*.13,Math.min(W*.25,140)));
+  for(let y=d;y<H-d;y++){let n=0;for(let x=xa;x<xb;x++){const l=lum(x,y);if(lum(x,y-d)-l>14&&lum(x,y+d)-l>14)n++;}const s=n/(xb-xa);if(s>.55)hz.push([y,s]);}
+  let ys=groupe(hz,3);
+  /* en-tête : bande gris-vert ; les lignes de l'équipe sont dessous */
+  const entete=c=>Math.max(...c)-Math.min(...c)<45&&Math.max(...c)<225&&Math.max(...c)>150&&c[1]>=c[2]+6;
+  let y0=0; for(let y=Math.round(H*.6);y>4;y--){ if(entete(fond(xa,y-3,xb,y+1))){y0=y;break;} }
+  let yh=y0; for(let y=y0,trou=0;y>4&&trou<22;y-=2){ if(entete(fond(xa,y-3,xb,y))){yh=y-3;trou=0;}else trou+=2; } /* le texte de l'en-tête crée de petits trous */
+  if(!y0||y0-yh<14) throw new Error('capture');
+  ys=[y0+1,...ys.filter(y=>y>y0+6)];
+  const hs=ys.slice(1).map((y,i)=>y-ys[i]).filter(h=>h>9).sort((a,b)=>a-b), hl=hs[hs.length>>2]; if(!hl) throw new Error('capture'); if(hl<20||hl>30){ const e=new Error('capture'); e.echelle=24/hl; throw e; }
+  if(ys[1]-ys[0]<hl*1.3) ys[0]=ys[1]-hl;
+  /* faux trait dans un texte : deux lignes ne peuvent pas être si proches */
+  for(let i=1;i<ys.length;i++) if(ys[i]-ys[i-1]<hl*.7){ const ote=i<ys.length-1&&i>0&&Math.abs(ys[i+1]-ys[i-1]-hl)>Math.abs((ys[i]-(ys[i-2]??ys[i]-hl))-hl)&&i>1?i-1:i; ys.splice(ote,1); i=Math.max(0,i-2); }
+  /* bas du tableau : la ligne sélectionnée est colorée, on y cherche un simple changement de teinte */
+  let fin=ys[ys.length-1], bord=H; for(let y=fin+4;y<H;y++) if(Math.max(...fond(xa,y,xb,y+1))<70){bord=y;break;}
+  if(bord-fin>hl*1.4){ const l=[]; for(let y=Math.round(fin+hl*.7);y<bord-hl*.6;y++){let n=0;for(let x=xa;x<xb;x++)if(Math.abs(lum(x,y+1)-lum(x,y-1))>12)n++;l.push([y,n/(xb-xa)]);} const m=l.filter(v=>v[1]>.6); if(m.length){ys.push(groupe(m,3)[0]);} }
+  fin=ys[ys.length-1]; if(bord-fin>hl*.6) ys.push(Math.min(bord,fin+hl+1));
+  const lignes=[]; for(let i=0;i<ys.length-1;i++) if(ys[i+1]-ys[i]>hl*.7) lignes.push([ys[i]+1,ys[i+1]]);
+  /* une bande noire ou vide sous le tableau n'est pas une ligne */
+  while(lignes.length&&Math.max(...fond(xa,lignes[lignes.length-1][0]+2,xb,lignes[lignes.length-1][0]+hl*.7))<90) lignes.pop();
+  if(!lignes.length) throw new Error('capture');
+  const vt=[]; for(let x=d;x<W*.6;x++){let n=0,t=0;for(const [a,b] of lignes)for(let y=a+2;y<Math.min(b,a+hl)-2;y+=2){t++;const l=lum(x,y);if(lum(x-d,y)-l>14&&lum(x+d,y)-l>14)n++;}if(n/t>.55)vt.push([x,n/t]);}
+  const xs=groupe(vt,3), cols=[]; let g=xs[0]<W*.02?xs[0]:0; for(const x of xs) if(x-g>14){cols.push([g+1,x]);g=x;}
+  if(cols.length<2) throw new Error('capture');
+
+  /* vignettes : chaque texte est ramené en noir sur blanc, à la même hauteur, puis empilé pour une seule lecture */
+  const HT=46;
+  const vignette=(x0,y0,x1,y1,F)=>{ x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W,x1);y1=Math.min(H,y1); const k=HT/hl, c=toile((x1-x0)*k,(y1-y0)*k), q=c.getContext('2d',{willReadFrequently:true}); if(c.width<4||c.height<4) return null;
+    q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(base,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);
+    const im=q.getImageData(0,0,c.width,c.height),D=im.data,n=D.length/4,ds=new Float32Array(n); for(let i=0;i<n;i++) ds[i]=Math.hypot(D[i*4]-F[0],D[i*4+1]-F[1],D[i*4+2]-F[2]);
+    const s=Float32Array.from(ds).sort(), mx=s[Math.floor(n*.985)]; if(mx<45) return null;
+    for(let i=0;i<n;i++){const v=255*(1-Math.min(1,Math.max(0,(ds[i]/mx-.12)/.8)));D[i*4]=D[i*4+1]=D[i*4+2]=v;D[i*4+3]=255;} q.putImageData(im,0,0); return c; };
+  async function lire(vs,opts,nomE){ /* vs : [canvas|null] -> [texte] */
+    const out=vs.map(()=>''), ok=vs.map((v,i)=>[v,i]).filter(x=>x[0]), LOT=28;
+    for(let a=0;a<ok.length;a+=LOT){ const lot=ok.slice(a,a+LOT), pas=HT*1.75, c=toile(Math.max(...lot.map(x=>x[0].width))+80,pas*lot.length+30), q=c.getContext('2d'); q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height); lot.forEach(([v],i)=>q.drawImage(v,40,15+i*pas+(pas-v.height)/2));
+      await avance(nomE,Math.min(ok.length,a+LOT),ok.length); const r=await ocr(c,{psm:'6',liste:'',...opts});
+      for(const l of r.lines){ const i=Math.floor(((l.bbox.y0+l.bbox.y1)/2-15)/pas); if(lot[i]) out[lot[i][1]]+=(out[lot[i][1]]?' ':'')+l.text.trim(); } }
+    return out; }
+
+  /* en-tête du calendrier : « Lu 28 », et les mois */
+  const xc=cols[Math.min(cols.length-1,1)][1], JX=['DI','LU','MA','ME','JE','VE','SA']; await avance('Lecture des jours',0,1);
+  let lab=[], mots=[], sep=0;
+  /* trait noir épais entre la liste de l'équipe et le calendrier */
+  for(let x=Math.round(W*.1);x<W*.8;x++){ let n=0,t=0; const yf=lignes[lignes.length-1][1]; for(let y=y0+2;y<yf;y+=3){t++; if(Math.min(lum(x,y),lum(Math.min(W-1,x+1),y))<140)n++;} if(n/t>.75) sep=x; if(sep&&x-sep>8) break; }
+  const attendu=l=>{ if(l.length<2) return 99; const v=l.slice(1).map((a,i)=>a.x-l[i].x).sort((a,b)=>a-b); return Math.round((W-(sep||l[0].x-v[0]/2))/v[0]); };
+  for(const [zz,psm,net] of [[3,'11',0],[4,'11',1],[4,'6',1],[3,'6',0]]){
+    const t0=toile((W-xc)*zz,(y0-yh)*zz), tq=t0.getContext('2d',{willReadFrequently:true}); tq.imageSmoothingQuality='high'; tq.drawImage(base,xc,yh,W-xc,y0-yh,0,0,t0.width,t0.height);
+    if(net){ const im=tq.getImageData(0,0,t0.width,t0.height),D=im.data; for(let i=0;i<D.length;i+=4){const l=.3*D[i]+.59*D[i+1]+.11*D[i+2],v=Math.max(0,Math.min(255,(l-70)*2.2));D[i]=D[i+1]=D[i+2]=v;} tq.putImageData(im,0,0); }
+    const r=await ocr(t0,{psm,liste:''}), mo=r.words.map(w=>({t:w.text.trim(),x:xc+(w.bbox.x0+w.bbox.x1)/2/zz,x0:xc+w.bbox.x0/zz,x1:xc+w.bbox.x1/zz,y:yh+(w.bbox.y0+w.bbox.y1)/2/zz})).filter(w=>w.t), la=[];
+    mo.forEach(m=>{ let t=nu(m.t).replace(/[^A-Z0-9]/g,''), x0=m.x0,x1=m.x1; const s=mo.find(o=>o!==m&&Math.abs(o.y-m.y)<hl*.4&&o.x0>=m.x1-2&&o.x0-m.x1<hl*.8&&/^\d{1,2}\W?$/.test(o.t));
+      if(s&&!/\d/.test(t)){t+=s.t.replace(/\D/g,'');x1=s.x1;} const q=t.match(/^([A-Z]{2})(\d{1,2})$/); if(q&&JX.includes(q[1])&&+q[2]>=1&&+q[2]<=31) la.push({j:JX.indexOf(q[1]),n:+q[2],x:(x0+x1)/2}); });
+    mots=mots.concat(mo); la.sort((a,b)=>a.x-b.x); la.forEach(l=>{ if(!lab.some(o=>Math.abs(o.x-l.x)<hl)) lab.push(l); }); lab.sort((a,b)=>a.x-b.x); if(lab.length>=attendu(lab)) break; }
+  lab.sort((a,b)=>a.x-b.x); if(!lab.length) throw new Error('jours');
+  const nbMois=mots.map(m=>{const t=nu(m.t).replace(/[^A-Z]/g,'');if(t.length<3)return null;let b=null;MOIS.forEach((n,i)=>{const e=lev(t,nu(n));if(e<=Math.max(0,Math.floor(n.length/3)-1)&&(!b||e<b[1]))b=[i,e];});return b&&{m:b[0],x:m.x};}).filter(Boolean);
+  /* date de la première étiquette : jour + numéro + mois lu, au plus près d'aujourd'hui */
+  const auj0=new Date(); let D0=null,bs=1e9;
+  for(let k=-420;k<=420;k++){ const dt=new Date(auj0.getFullYear(),auj0.getMonth(),auj0.getDate()+k); let e=0; const l0=lab[0], pasJ=lab.length>1?null:1;
+    let dd=0,pr=dt,bon=0; for(const l of lab){ let q=null; for(let z=dd;z<dd+32;z++){const c=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+z);if(c.getDay()===l.j&&c.getDate()===l.n){q=z;break;}} if(q==null)e+=5;else{ if(l===l0&&q!==0){e+=100;break;} l.z=q;dd=q+1;bon++; } }
+    if(e>=100) continue; const span=lab.length>1?(lab[lab.length-1].z-0):0; const ms=new Set(); for(let z=0;z<=span;z++) ms.add(new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+z).getMonth());
+    nbMois.forEach(m=>{if(!ms.has(m.m))e+=20;}); e+=Math.abs(k)/60+span*.05; if(e<bs){bs=e;D0={dt,z:lab.map(l=>l.z)};} }
+  if(!D0) throw new Error('jours');
+  lab.forEach((l,i)=>l.z=D0.z[i]);
+  /* pas des colonnes, puis colonnes manquantes de part et d'autre */
+  const gauche=sep||xs.filter(x=>x<lab[0].x).pop()||cols[cols.length-1][1]; let pas;
+  if(lab.length>1){ const v=[];for(let i=1;i<lab.length;i++)if(lab[i].z>lab[i-1].z)v.push((lab[i].x-lab[i-1].x)/(lab[i].z-lab[i-1].z));v.sort((a,b)=>a-b);pas=v[v.length>>1]; } else pas=2*Math.min(lab[0].x-gauche,W-lab[0].x);
+  const X0=lab.map(l=>l.x-l.z*pas).sort((a,b)=>a-b)[lab.length>>1]; const J=[];
+  for(let k=-40;k<60;k++){const c=X0+k*pas;if(c-pas*.42>=gauche-3&&c+pas*.42<=W+3)J.push({x:c,d:iso(new Date(D0.dt.getFullYear(),D0.dt.getMonth(),D0.dt.getDate()+k))});}
+  if(!J.length) throw new Error('jours');
+
+  /* noms et métiers */
+  const fl=lignes.map(([a])=>[a+1,Math.min(H,a+hl-1)]), ctr=(i)=>lignes[i][1]-lignes[i][0]>hl*1.5?[(lignes[i][0]+lignes[i][1]-hl)/2,(lignes[i][0]+lignes[i][1]+hl)/2]:[lignes[i][0],lignes[i][0]+hl];
+  const vg=(c,i)=>{const [a,b]=ctr(i);return vignette(c[0]+1,a+2,c[1]-2,b-3,fond(c[0]+2,a+2,c[1]-2,b-3));};
+  const noms=await lire(lignes.map((_,i)=>vg(cols[0],i)),{},'Lecture des noms'), mets=await lire(lignes.map((_,i)=>vg(cols[1],i)),{},'Lecture des métiers');
+
+  /* cases : couleur, fusion sur plusieurs jours, puis texte */
+  const cases=[]; const blanc=c=>Math.min(...c)>232||(c[1]>=c[0]&&c[1]>c[2]&&c[1]>235&&c[2]>175&&c[0]>190);
+  const genre=c=>{const [r,g,b]=c;if(blanc(c))return'blanc';if(r>205&&g>75&&b<70&&g-b>40&&r-g>60&&g<170)return'orange';if(r>130&&r>g+65&&r>b+65&&Math.abs(g-b)<45)return'rouge';if(r>190&&g>185&&b<r-45&&r>=g-14)return'jaune';if(b>r+15&&b>g-12)return b-r>90?'ferie':'repos';if(g>r+15&&g>b+40)return'vert';if(Math.max(r,g,b)-Math.min(r,g,b)<16)return r<160?'gris':'cea';return'autre';};
+  lignes.forEach(([a,b],li)=>{ const ya=a+2, yb=a+hl-3; let k=0;
+    while(k<J.length){ const xg=J[k].x-pas/2, ci=x=>fond(x+pas*.1,ya+hl*.2,x+pas*.9,yb-hl*.2), F=ci(xg), G=genre(F); let f=k;
+      if(G!=='blanc'&&G!=='rouge'&&G!=='jaune') while(f+1<J.length){ const xe=J[f].x+pas/2; if(dist(ci(xe),F)>16) break; let n=0,t=0; for(let x=Math.round(xe)-3;x<=Math.round(xe)+3;x++)for(let y=Math.round(ya+hl*.3);y<yb-hl*.3;y++){t++;if(dist(at(x,y),F)<30)n++;} if(n/t<.9) break; f++; }
+      cases.push({li,k,f,F,G,xg,xd:J[f].x+pas/2,ya,yb}); k=f+1; }
+    if(b-a>hl*1.5) for(let k=0;k<J.length;k++){ const xg=J[k].x-pas/2, y=a+hl, F=fond(xg+pas*.12,y+2,xg+pas*.88,Math.min(b,y+hl)-3), G=genre(F); let r=0,t=0; for(let yy=Math.round(y+3);yy<Math.min(b,y+hl)-4;yy+=2)for(let x=Math.round(xg+pas*.15);x<xg+pas*.85;x+=2){t++;const c=at(x,yy);if(c[0]>c[1]+45&&c[0]>c[2]+45)r++;} if(r/t>.5) cases.push({li,k,f:k,F,G:'extra',xg,xd:J[k].x+pas/2,ya:y+2,yb:Math.min(b,y+hl)-3}); }
+  });
+  /* on serre la vignette sur la pastille de couleur (le texte touche ses bords) */
+  const serre=c=>{ if(c.G==='blanc'||c.G==='extra') return [c.xg+2,c.ya,c.xd-2,c.yb]; const ok=(x,y)=>dist(at(Math.min(W-1,Math.max(0,Math.round(x))),Math.min(H-1,Math.round(y))),c.F)<40; let y1=c.ya-3,y2=c.yb+2; const pl=y=>{let n=0,t=0;for(let x=c.xg+4;x<c.xd-4;x+=1){t++;if(ok(x,y))n++;}return n/t;}; while(y1<c.yb&&pl(y1)<.25)y1++; while(y2>y1&&pl(y2)<.25)y2--; if(y2-y1<hl*.55){y1=c.ya-1;y2=c.yb;} return [c.xg+1,y1+1,c.xd-1,y2]; };
+  const heures=cases.filter(c=>c.G==='rouge'||c.G==='jaune'), autres=cases.filter(c=>c.G!=='rouge'&&c.G!=='jaune');
+  const vi=(c,z)=>{const [a,b,e,f]=serre(c);return vignette(a-(z||0),b,e+(z||0),f,c.F);};
+  const bon=(t,c)=>{ let s=t.replace(/[^\d]/g,''); if(s.length===17&&s[0]==='1') s=s.slice(1); if(s.length!==16&&s.length!==8) return null; const h=s.match(/\d{4}/g).map(x=>[+x.slice(0,2),+x.slice(2)]); if(h.some(([a,b])=>a<6||a>22||b%15)) return null; const m=h.map(([a,b])=>a*60+b); if(m.some((v,i)=>i&&v<=m[i-1])) return null; if(m.length===4&&(m[2]-m[1]>150||m[2]-m[1]<30)) return null; if(m[m.length-1]-m[0]>720||m[m.length-1]-m[0]<180) return null; if(c.G==='rouge'?m[0]<600:m[0]>690) return null; const p=s.match(/\d{4}/g); return p.length===4?`${p[0]}-${p[1]}/${p[2]}-${p[3]}`:`${p[0]}-${p[1]}`; };
+  const essais=[{},{},{}], lus=heures.map(()=>[]);
+  for(let e=0;e<3;e++){ const idx=heures.map((c,i)=>i).filter(i=>!lus[i].some(t=>bon(t,heures[i]))); if(!idx.length) break; const r=await lire(idx.map(i=>vi(heures[i],e===1?-1:e===2?2:0)),{liste:e===2?'':'0123456789-/: '},e?'Vérification des horaires':'Lecture des horaires'); idx.forEach((i,k)=>lus[i].push(r[k])); }
+  const tx=await lire(autres.map(c=>vi(c)),{},'Lecture des repos et absences');
+  /* case encore illisible : l'horaire le plus proche parmi ceux du tableau, marqué à vérifier */
+  const sur=heures.map((c,i)=>lus[i].map(t=>bon(t,c)).find(Boolean)), connus=[...new Set([...sur.filter(Boolean),'0900-1300/1400-1700','0900-1215/1315-1700','1215-1315/1415-2015','1215-1400/1500-2015','1215-1330/1430-2015','1100-1400/1500-1900'])];
+  heures.forEach((c,i)=>{ if(sur[i]){c.v=lireCase(sur[i]);return;} let b=null; lus[i].forEach(t=>connus.forEach(k=>{if(!bon(k,c))return;const e=lev(t.replace(/\D/g,''),k.replace(/\D/g,''));if(!b||e<b[1])b=[k,e];})); const court=(lus[i][0]||'').replace(/^\D+/,'').match(/^\d{4}/);
+    if(b&&b[1]<=5) c.v={...lireCase(b[0]),doute:true}; else if(court&&bon(court[0]+'2300',{G:c.G})) c.v=lireCase(court[0]+'-'); else c.v={...lireCase(c.G==='rouge'?'1215-':'0900-'),doute:true}; });
+  const VOC=[['REPOS','repos'],['FERI','ferie'],['FERIE','ferie'],['CEA','cadre'],['CONGES','absent'],['RECDIM','absent'],['HORCTR','absent'],['ABSENT','absent'],['ABSEN','absent']];
+  autres.forEach((c,i)=>{ const t=nu(tx[i]).replace(/[^A-Z0-9]/g,''); if(c.G==='extra'){c.x=tx[i];return;} if(c.G==='blanc'&&t.length<3) return; const s=nu(tx[i]).replace(/[^\dA-Z]/g,''); if(/\d{8}/.test(s)){ const h=bon(tx[i],{G:'jaune'})||bon(tx[i],{G:'rouge'}); if(h){c.v=lireCase(h);return;} }
+    let b=null; VOC.forEach(([m,st])=>{const e=lev(t,m)/m.length;if(!b||e<b[1])b=[st,e];}); const net=b&&b[1]<=.4, st=net?b[0]:c.G==='repos'?'repos':c.G==='ferie'?'ferie':c.G==='cea'?'cadre':'absent'; c.v={st,exact:true,raw:''}; if(!net&&(c.G==='autre'||c.G==='blanc'||/\d{4}/.test(s))) c.v.doute=true; });
+
+  const mt=new Date(), R={edition:iso(mt)+' '+mt.toTimeString().slice(0,5),debut:J[0].d,fin:J[J.length-1].d,site:'',capture:true,gens:{},cases:{},notes:{},mentions:{},doutes:0};
+  const ids=lignes.map((_,i)=>{ const n=noms[i].replace(/[|_\[\]{}]/g,' ').replace(/\s*\(.*$/,'').replace(/[^\p{L}' -]/gu,'').replace(/\s+/g,' ').trim(); if((n.match(/\p{L}/gu)||[]).length<4) return null; const id=n.toUpperCase(); let mm=nu(mets[i]).replace(/[^A-Z ]/g,'').trim(), b=null; ['CC ALT','CC PRO','CC','RB ADJ','RB','ALD'].forEach(v=>{const e=lev(mm,v);if(!b||e<b[1])b=[v,e];}); if(!b||b[1]>2)b=['']; R.gens[id]={id,nom:n,prenom:lirePrenom(n),metier:metier(b[0])}; R.cases[id]={}; return id; });
+  cases.forEach(c=>{ const id=ids[c.li]; if(!id) return; if(c.x!=null){ const h=c.x.match(/(\d\d)[.,:h ]?(\d\d)\D+(\d\d)[.,:h ]?(\d\d)/), v=h?+h[1]*60+ +h[2]:null; R.notes[J[c.k].d]={ferme:v>=600&&v<=1260&&v%15===0?v:null,raw:c.x}; return; } if(c.v) for(let k=c.k;k<=c.f;k++){R.cases[id][J[k].d]=c.v;if(c.v.doute)R.doutes++;} });
+  if(!Object.keys(R.gens).length) throw new Error('capture');
+  /* « 18 employé(s) » dans le titre : la capture montre-t-elle tout le monde ? */
+  const hautT=toile(W*2,Math.max(8,yh)*2); hautT.getContext('2d').drawImage(base,0,0,W,Math.max(4,yh),0,0,hautT.width,hautT.height);
+  if(yh>10){ await avance('Vérification',1,1); const t=(await ocr(hautT,{psm:'11',liste:''})).text, m=t.match(/(\d{1,3})\s*[eé]mpl/i); if(m) R.total=+m[1]; }
+  return R;
+}
+/* un nom lu à une ou deux lettres près est la même personne que dans un tableau déjà chargé */
+function rapprocher(R,tables){ const connus=new Set(tables.flatMap(t=>Object.keys(t.gens))); for(const id of Object.keys(R.gens)){ if(connus.has(id)) continue; const k=[...connus].map(c=>[c,lev(nu(c),nu(id))]).sort((a,b)=>a[1]-b[1])[0]; if(k&&k[1]<=2&&!R.gens[k[0]]){ const src=tables.find(t=>t.gens[k[0]]).gens[k[0]]; R.gens[k[0]]=src; R.cases[k[0]]=R.cases[id]; delete R.gens[id]; delete R.cases[id]; } } return R; }
 /* ============================================================
    INTERFACE : un état commun, trois vues
    ============================================================ */
@@ -500,22 +633,33 @@ function charger(u){return new Promise((ok,ko)=>{const s=document.createElement(
 const LIBS=[window.VB_BASE||(/^https?:/.test(location.protocol)&&!window.claude&&self===top?new URL('.',location.href).href:''),'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'].filter(Boolean);
 function lib(){ return libP=libP||(async()=>{ if(!window.pdfjsLib||!window.pdfjsWorker) for(const b of LIBS){ try{ await charger(b+'pdf.min.js'); await charger(b+'pdf.worker.min.js'); break; }catch(_){} }
   if(!window.pdfjsLib||!window.pdfjsWorker) throw new Error('lib'); window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIBS[LIBS.length-1]+'pdf.worker.min.js'; return window.pdfjsLib; })().catch(e=>{libP=null;throw e;}); }
+/* reconnaissance de texte : chargée seulement à la première capture */
+const OCR=LIBS[0]&&!/cdnjs/.test(LIBS[0])?LIBS[0]+'ocr/':null;
+async function lecteurImage(){ if(!OCR) throw new Error('ocr'); if(!window.Tesseract) await charger(OCR+'tesseract.min.js');
+  const w=await Tesseract.createWorker('eng',1,{workerPath:OCR+'worker.min.js',corePath:OCR.slice(0,-1),langPath:OCR.slice(0,-1),cacheMethod:'none'});
+  return {fin:()=>w.terminate(), lire:async(c,o)=>{ await w.setParameters({tessedit_pageseg_mode:o.psm,tessedit_char_whitelist:o.liste,user_defined_dpi:'150'}); return (await w.recognize(c)).data; }}; }
+const ERR={ lib:'Le lecteur n’a pas pu se charger. Vérifie la connexion internet, puis réessaie.', ocr:'La lecture des captures fonctionne depuis la version en ligne ou le lanceur.', format:'Je ne reconnais pas ce PDF. Il faut l’export « Tableau de service » de PLASMA, pas un scan.', capture:'Je ne retrouve pas le tableau sur cette image. Fais une vraie capture d’écran (pas une photo), avec la colonne des noms et la ligne des jours visibles.', jours:'Je n’arrive pas à lire les jours en haut du tableau. Garde la ligne « Lu 28, Ma 29… » visible, puis refais la capture.' };
+let occupe=false;
 async function deposer(files){
-  files=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
-  const L=$('#lect'),E=$('#err'); E.hidden=true; $('#dlg').close();
-  if(!files.length){ montrerAccueil(); E.textContent='Ce fichier n’est pas un PDF. Exporte le tableau de service depuis PLASMA au format PDF.'; E.hidden=false; return; }
-  if(!T) montrerAccueil(); L.hidden=false; const lus=[], rates=[];
-  try{ const pj=await lib();
-    for(const f of files) try{ lus.push(await lirePDF(new Uint8Array(await f.arrayBuffer()),pj,async(p,n)=>{ L.querySelector('span').textContent=`Lecture de la page ${p} sur ${n}`; L.querySelector('i').style.width=p/n*100+'%'; await new Promise(r=>setTimeout(r,40)); })); }catch(e){ console.error(e); rates.push(f.name); }
-  }catch(e){ rates.push('lib'); }
-  L.hidden=true; L.querySelector('i').style.width=0; $('#fichier').value='';
-  if(!lus.length){ montrerAccueil(); E.textContent=rates[0]==='lib'?'Le lecteur de PDF n’a pas pu se charger. Vérifie la connexion internet, puis réessaie.':'Je ne reconnais pas ce PDF. Il faut l’export « Tableau de service » de PLASMA, pas une impression ni un scan.'; E.hidden=false; return; }
+  if(occupe) return; const tous=[...files], img=f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name), pdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+  files=tous.filter(f=>img(f)||pdf(f)); const L=$('#lect'),E=$('#err'); E.hidden=true; if(D.open) D.close();
+  const echec=m=>{ if(T){ boite(`<h2 id="dt">Lecture impossible</h2><p>${X(m)}</p><div class="pied"><button class="btn k" data-a="choisir">Choisir un autre fichier</button></div>`); } else { montrerAccueil(); E.textContent=m; E.hidden=false; } };
+  if(!files.length){ if(tous.length) echec('Il faut un PDF ou une capture d’écran du tableau de service.'); return; }
+  occupe=true; if(T) boite(`<h2 id="dt">Lecture en cours</h2><p id="l2" class="n">Préparation…</p><div style="height:10px;background:var(--g2)"><i id="l3" style="display:block;height:100%;width:0;background:var(--o)"></i></div>`); else L.hidden=false;
+  const pas=async(t,k,n)=>{ (T?$('#l2'):L.querySelector('span'))&&((T?$('#l2'):L.querySelector('span')).textContent=t); const i=T?$('#l3'):L.querySelector('i'); if(i) i.style.width=(n?k/n*100:0)+'%'; await new Promise(r=>setTimeout(r,20)); };
+  const lus=[], rates=[]; let oeil=null;
+  try{ for(const f of files) try{
+      if(img(f)){ if(!oeil){ await pas('Préparation de la lecture, plus longue la première fois',0,1); try{ oeil=await lecteurImage(); }catch(e){ throw new Error(e.message==='ocr'?'ocr':'lib'); } } lus.push(rapprocher(await lireCapture(f,oeil.lire,pas),S.demo?lus:S.tables.concat(lus))); }
+      else { let pj; try{ pj=await lib(); }catch(_){ throw new Error('lib'); } lus.push(await lirePDF(new Uint8Array(await f.arrayBuffer()),pj,(p,n)=>pas(`Lecture de la page ${p} sur ${n}`,p,n))); }
+    }catch(e){ console.error(e); rates.push(ERR[e.message]?e.message:img(f)?'capture':'format'); } } finally { if(oeil) oeil.fin(); occupe=false; }
+  L.hidden=true; L.querySelector('i').style.width=0; $('#fichier').value=''; if(D.open) D.close();
+  if(!lus.length){ echec(ERR[rates[0]]); return; }
   if(S.demo) Object.assign(S,{tables:[],ov:{},noms:{},caisse:{},moi:null}); S.demo=false;
-  /* un autre site ne se mélange pas avec le précédent */
-  S.tables=S.tables.filter(t=>t.site===lus[0].site&&!lus.some(l=>l.debut===t.debut&&l.fin===t.fin)).concat(lus); H=[];
+  /* un autre site ne se mélange pas avec le précédent ; un PDF remplace celui de la même période, les captures se complètent */
+  const site=lus.map(l=>l.site).find(Boolean); S.tables=S.tables.filter(t=>(!site||!t.site||t.site===site)&&!lus.some(l=>!l.capture&&!t.capture&&l.debut===t.debut&&l.fin===t.fin)).concat(lus); H=[];
   const a=auj(), l=lus.find(x=>x.debut<=a&&a<=x.fin); ouvrir(l?a:lus[lus.length-1].debut);
-  const nj=Math.round((dIso(T.fin)-dIso(T.debut))/864e5)+1;
-  toast(`Tableau lu : ${Object.keys(T.gens).length} personnes, ${nj} jour${nj>1?'s':''}${rates.length?`. Non reconnu : ${rates.join(', ')}`:''}`);
+  const q=lus[lus.length-1], nj=Math.round((dIso(q.fin)-dIso(q.debut))/864e5)+1, dts=lus.reduce((s,x)=>s+(x.doutes||0),0);
+  toast(`${q.capture?'Capture lue':'Tableau lu'} : ${Object.keys(q.gens).length} personnes, ${nj} jour${nj>1?'s':''}${dts?`, ${dts} case${dts>1?'s':''} à vérifier`:''}${rates.length?`. ${rates.length} fichier non reconnu`:''}`);
 }
 function ouvrir(d){ T=fusionner(S.tables); const a=auj();
   S.date=d||(S.date&&S.date>=T.debut&&S.date<=T.fin?S.date:(a>=T.debut&&a<=T.fin?a:T.debut)); tDir=null;
@@ -533,6 +677,7 @@ function rendre(){
   const di=$('#date'); di.min=T.debut; di.max=T.fin; di.value=S.date; $('#undo').disabled=!H.length;
   const inf=P.alertes.map(a=>`<li class="${a.n}">${X(a.m)}</li>`);
   if(S.demo) inf.unshift('<li>Équipe fictive, pour essayer. <button data-a="tableau">Déposer mon tableau de service</button></li>');
+  const cap0=S.tables.find(t=>t.capture&&t.total>Object.keys(T.gens).length&&t.debut<=S.date&&S.date<=t.fin); if(cap0) inf.push(`<li>La capture montre ${Object.keys(T.gens).length} personnes sur ${+cap0.total}. <button data-a="tableau">Ajoute une capture</button> du bas de la liste pour avoir tout le monde.</li>`);
   if(P.estime) inf.push('<li>Heures de fin et pauses estimées : sur un tableau long, PLASMA n’imprime que l’heure d’arrivée. <button data-a="tableau">Ajoute l’export de la semaine</button> pour les horaires exacts.</li>');
   $('#info').innerHTML=inf.length?`<ul>${inf.join('')}</ul>`:'';
   VUES.forEach(v=>$('#v-'+v).hidden=v!==S.vue);
@@ -546,7 +691,7 @@ const lt=g=>P.taches.filter(t=>t.g===g).map(t=>`<div class="ta"><span>${t.t}</sp
 function feuille(){
   const h=P.la.filter(p=>p.h), pa=h.filter(p=>p.h.ps!=null).sort((a,b)=>a.h.ps-b.h.ps||a.h.pe-b.h.pe), li=P.la.filter(p=>!p.h);
   const L=(l,f)=>grp(l,f).map(([k,q])=>`<div class="lg"><span class="n">${k}</span><span>${q.map(bP).join(', ')}</span></div>`).join('');
-  return `<article class="sheet"><header><h2>${X(jourLong(S.date))}</h2><span>${X(T.site)}<br>Accueil et tâches</span></header>
+  return `<article class="sheet"><header><h2>${X(jourLong(S.date))}</h2><span>${T.site?X(T.site)+'<br>':''}Accueil et tâches</span></header>
   <div class="acc"><h3>Accueil</h3>${P.tours.map((t,i)=>`<button data-a="tour" data-tk="tour" data-id="${X(t.qui||'')}" data-i="${i}" class="${t.qui?'':'vide'}"><time class="n">${fmt(t.s)} – ${fmt(t.e)}</time><b>${t.qui?X(nomDe(t.qui)):'À pourvoir'}</b></button>`).join('')}</div>
   <div class="dr"><div class="duo"><div><h3>Équipe</h3>${L(h,p=>`${fmt(p.h.a)} – ${fmt(p.h.b)}`)}${li.length?`<div class="lg"><span class="n">Responsable</span><span>${li.map(bP).join(', ')}</span></div>`:''}</div><div><h3>Pauses</h3>${L(pa,p=>`${fmt(p.h.ps)} – ${fmt(p.h.pe)}`)}</div></div>
   <div class="duo"><div><h3>Ouverture</h3>${lt('Ouverture')}</div><div><h3>Journée</h3>${lt('Journée')}<h3 style="margin-top:16px">Fermeture</h3>${lt('Fermeture')}</div></div></div></article>`;
@@ -629,7 +774,7 @@ function heures(x){ const h={a:mh($(`#${x}-a`).value),ps:mh($(`#${x}-ps`).value)
 const cadreSeul=()=>window.claude||self!==top;
 function dlgPartager(){ boite(`<h2 id="dt">Partager la journée</h2><p>${X(jourLong(S.date))}, telle qu’elle est affichée.</p><pre id="msg">${X(message())}</pre><div class="pied"><button class="btn k" data-a="copier">Copier le message</button>${peutEnvoyer()?'<button class="btn o" data-a="envoyer">Envoyer l’image</button>':'<button class="btn" data-a="image">Enregistrer l’image</button>'}<button class="btn" data-a="imprimer" ${cadreSeul()?'hidden':''}>Imprimer en A4</button></div>${cadreSeul()?'<p style="margin-top:14px">L’impression directe fonctionne depuis le fichier HTML. Ici, enregistre l’image et imprime-la.</p>':''}`); }
 function dlgTableau(){ if(!T){ $('#fichier').click(); return; }
-  boite(`<h2 id="dt">Tableau de service</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${X(T.site)}, du ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux déposer plusieurs exports : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">édité le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="choisir">${S.demo?'Déposer mon tableau':'Ajouter un PDF'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
+  boite(`<h2 id="dt">Tableau de service</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux ajouter des PDF ou des captures : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="choisir">${S.demo?'Déposer mon tableau':'Ajouter un PDF ou une capture'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
 
 /* ---------- partage ---------- */
 function message(){ const n=q=>q.map(nomDe).join(' et ')||'à choisir';
@@ -707,6 +852,8 @@ addEventListener('hashchange',()=>T&&rendre());
 addEventListener('dragover',e=>{ if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); $('#depot').classList.add('sur'); } });
 addEventListener('dragleave',e=>{ if(!e.relatedTarget) $('#depot').classList.remove('sur'); });
 addEventListener('drop',e=>{ e.preventDefault(); $('#depot').classList.remove('sur'); if(e.dataTransfer.files.length) deposer(e.dataTransfer.files); });
+/* coller une capture (Windows + Maj + S, puis Ctrl + V) */
+addEventListener('paste',e=>{ const f=[...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); deposer(f); } });
 addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT/.test(e.target.tagName)&&T){ e.preventDefault(); A.annuler(); } });
 /* ---------- glisser-déposer, commun à toutes les vues ---------- */
 let G=null, saute=0;
