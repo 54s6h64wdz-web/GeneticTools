@@ -506,9 +506,9 @@ const TACHES=[
 ];
 /* EFFORT ÉLEVÉ : contrôle visuel, pré-collecte, sécurisation et livraison (jm = le matin, js = le soir), collecte. Une seule par personne si possible.
    Cela sert uniquement à la répartition automatique : ce n'est jamais affiché. */
-const POIDS={o1:2,o2:3,o3:1,o4:1,o5:3,jm:3,js:3,j2:1,f1:2,f2:3,f3:1}, EFFORT=['o2','o5','jm','js','f2'];
+const POIDS={o1:1,o2:3,o3:1,o4:1,o5:3,jm:3,js:3,j2:1,f1:1,f2:3,f3:1}, EFFORT=['o2','o5','jm','js','f2'];
 /* associations à éviter, en plus : [tâche, tâche, coût] */
-const EVITE=[['o1','f1',30],['o1','jm',6],['f1','js',6],['o1','o3',4],['o2','o3',1]];
+const EVITE=[['o1','f1',30],['o1','o3',4],['o2','o3',1]];
 function calculTaches(gens,tours,graine){
   const pr=gens.filter(p=>p.la&&p.h&&!estCadre(p.metier.code)), rb=gens.filter(p=>p.la&&estCadre(p.metier.code)); if(!pr.length) return {};
   const a0=Math.min(...pr.map(p=>p.h.a)), b0=Math.max(...pr.map(p=>p.h.b)), mat=pr.filter(p=>p.h.a<=a0+15), soir=pr.filter(p=>p.h.b>=b0-15);
