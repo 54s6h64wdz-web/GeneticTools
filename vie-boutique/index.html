@@ -408,7 +408,8 @@ const libre=(p,s,e)=>present0(p,s,e)&&pausesOK(p,s,e,departs(p)).length>0;
 function plageAccueil(T,date,gens,ov){
   const pr=gens.filter(p=>p.la&&p.acc&&p.h); if(!pr.length) return null;
   const note=T.notes[date], dim=dIso(date).getDay()===0;
-  let s=Math.max(570,Math.min(...pr.map(dispo))), e=1140;
+  /* fin à 18h45 ; 19h seulement s'il y a assez de monde pour tenir jusque-là à raison d'1h par conseiller */
+  let s=Math.max(570,Math.min(...pr.map(dispo))), e=pr.length*60>=1140-s?1140:1125;
   if(note&&note.ferme!=null) e=Math.min(e,note.ferme);
   else if(dim) e=Math.min(e,Math.max(...pr.map(p=>p.h.b)));
   if(ov&&ov.debut!=null) s=ov.debut; if(ov&&ov.fin!=null) e=ov.fin;
@@ -436,6 +437,15 @@ function calculTours(gens,plage,graine){
       const jet=base.concat(plus), T=Math.min(MAX,jet.length), b0=Math.floor(amp/T/15)*15;
       for(const b of new Set([b0,b0+15,b0-15].map(v=>Math.max(30,Math.min(75,v))))) essai(jet,b); }
   }
+  /* dernier recours : quelqu'un reste sans tour. On coupe alors un seul tour en deux (30 min le matin et 45 min l'après-midi),
+     dont le total vaut un tour normal, pour que tout le monde passe. */
+  const passe=p=>best&&best.tours.some(t=>t.qui===p.id), peut=p=>{ for(let t=plage.s;t+30<=plage.e;t+=15) if(libre(p,t,t+30)) return true; return false; };
+  if(best&&!pr.some(p=>p.retard)&&pr.length<MAX&&ordre.some(p=>!passe(p)&&peut(p))){ const b=Math.floor(amp/ordre.length/15)*15, parts=[]; for(const l of [75,60,90,105]) if(l===b||l===b+15) for(const x of [30,45]) if(l-x>=30) parts.push([x,l-x]);
+    let coupe=null; const cand=tri(1).filter(p=>present0(p,570,600)||p.h.a<720);
+    if(b>=45&&b<=90) for(const [x,y] of parts){ for(const p of cand){ const jet=ordre.filter(q=>q!==p).map(q=>({p:q,k:0})).concat({p,k:0,dur:x},{p,k:1,dur:y});
+        for(const q of [0,1]){ const r=chercher(gens,jet,plage,b,graine,q,1); if(r&&r.trou<=vide&&ordre.every(z=>r.tours.some(t=>t.qui===z.id))&&r.tours.filter(t=>t.qui===p.id).length===2&&(!coupe||r.cout<coupe.cout)) coupe=r; } }
+      if(coupe) break; }
+    if(coupe) best=coupe; }
   const out=best||{tours:[{s:plage.s,e:plage.e,qui:null}]}; if(memoT.size>400) memoT.clear(); memoT.set(cle,out); return out;
 }
 /* une fois les tours connus, chacun part en pause à l'une des deux heures de sa vague, moitié-moitié si possible */
@@ -449,14 +459,14 @@ function retendre(ordre,plage){ const T=ordre.length, amp=plage.e-plage.s, b=Mat
     for(let i=0;i<T&&ok;i++){ const p=ordre[i],e=t+b+(i>=d&&i<d+c?15:0),q=present0(p,t,e)?pausesOK(p,t,e,st.get(p)||departs(p)):[]; if(!q.length){ok=false;break;} st.set(p,q); tours.push({s:t,e,qui:p.id}); t=e; }
     if(ok&&(!best||cout<best.cout)) best={tours,cout}; }
   return best; }
-function chercher(gens,jet,plage,b,graine,alt){
-  const rnd=hasard(graine+b), N=jet.length, S=(plage.e-plage.s)/15, mask=1<<N, D=[b,b+15];
+function chercher(gens,jet,plage,b,graine,alt,coupe){
+  const rnd=hasard(graine+b), N=jet.length, S=(plage.e-plage.s)/15, mask=1<<N, D=[b,b+15], DU=jet.map(j=>j.dur?[j.dur]:D);
   const prem=jet.map((j,i)=>j.k?jet.findIndex(x=>x.p===j.p&&x.k===j.k-1):-1), dbl=jet.map(j=>jet.filter(x=>x.p===j.p).length>1), al=jet.map(()=>rnd()*2);
   const seulTit=(p,s,e)=>{ if(!p.tit) return 0; for(let t=s;t<e;t+=15) if(!gens.some(o=>o!==p&&o.la&&(o.tit&&libre(o,t,t+15)))) return 1; return 0; };
   /* état : (heure, tours déjà faits, dernier passé si quelqu'un fait deux tours, durée en cours) */
-  const L=dbl.some(Boolean)&&N<=11?N+1:1, Q=L*3, TT=mask*Q;
+  const L=dbl.some(Boolean)&&N<=11&&!coupe?N+1:1, Q=L*3, TT=mask*Q;
   const co=new Float32Array((S+1)*TT).fill(1e9), av=new Int32Array((S+1)*TT).fill(-1); co[0]=0;
-  const opts=[]; for(let t=0;t<S;t++) opts.push(jet.map((j,i)=>D.map(d=>{ const s=plage.s+t*15, e=s+d, h=j.p.h; if(e>plage.e||!present0(j.p,s,e)) return null;
+  const opts=[]; for(let t=0;t<S;t++) opts.push(jet.map((j,i)=>DU[i].map(d=>{ const s=plage.s+t*15, e=s+d, h=j.p.h; if(e>plage.e||!present0(j.p,s,e)) return null;
     const w=departs(j.p); if(!pausesOK(j.p,s,e,dbl[i]?[w[(alt+1)%w.length]]:w).length) return null; const mil=(h.a+h.b)/2;
     return al[i]+rnd()+seulTit(j.p,s,e)*7+(dbl[i]?(j.k===0?(e>mil?25:0):(s<mil?25:0)):0)+(w.includes(s-60)?1.5:0); })));
   for(let t=0;t<S;t++) for(let m=0;m<mask;m++) for(let z=0;z<L;z++) for(let u=0;u<3;u++){
@@ -464,8 +474,8 @@ function chercher(gens,jet,plage,b,graine,alt){
     const g=((t+1)*mask+m)*Q+u; if(v+140<co[g]){co[g]=v+140;av[g]=ici;}
     const dern=z?jet[z-1].p:null;
     for(let i=0;i<N;i++){ if(m>>i&1||(prem[i]>=0&&!(m>>prem[i]&1))) continue; const o=opts[t][i];
-      for(let k=0;k<2;k++){ if(o[k]==null) continue;
-        const w=v+o[k]+(jet[i].p===dern?45:0)+(u&&u!==k+1?9+Math.abs(plage.s+t*15-750)/60*1.5:0), q=((t+D[k]/15)*mask+(m|1<<i))*Q+(L>1?i+1:0)*3+k+1; if(w<co[q]){co[q]=w;av[q]=ici;} } }
+      for(let k=0;k<DU[i].length;k++){ if(o[k]==null) continue; const nu=jet[i].dur?u:k+1;
+        const w=v+o[k]+(jet[i].p===dern?45:0)+(u&&u!==nu?9+Math.abs(plage.s+t*15-750)/60*1.5:0), q=((t+DU[i][k]/15)*mask+(m|1<<i))*Q+(L>1?i+1:0)*3+nu; if(w<co[q]){co[q]=w;av[q]=ici;} } }
   }
   let fin=-1,bv=1e9; for(let m=0;m<mask;m++){ let r=0; for(let i=0;i<N;i++) if(!(m>>i&1)) r+=jet[i].k&&!jet[i].p.retard?0:90; for(let x=0;x<Q;x++){ const k=(S*mask+m)*Q+x, v=co[k]+r; if(v<bv){bv=v;fin=k;} } }
   if(fin<0) return null; const tours=[], lit=k=>{const x=Math.floor(k/Q);return [Math.floor(x/mask),x%mask];};
@@ -507,6 +517,9 @@ function calculTaches(gens,tours,graine){
   return out;
 }
 
+/* durées à comparer : deux petits morceaux d'une même personne comptent comme un seul tour */
+function dureesTours(tours){ const m=new Map(); tours.filter(t=>t.qui).forEach(t=>m.set(t.qui,(m.get(t.qui)||[]).concat(t.e-t.s))); const seul=[...m.values()].filter(l=>l.length===1).map(l=>l[0]), max=seul.length?Math.max(...seul):0, du=[], coupes=[];
+  for(const [qui,l] of m){ const s=l.reduce((a,b)=>a+b,0); if(l.length===2&&s<=max+15&&Math.min(...l)<Math.min(...seul)){ du.push(s); coupes.push({qui,l}); } else du.push(...l); } return {du,coupes}; }
 function planDuJour(T,date,ov,surnoms,caisse){
   ov=ov||{}; const gens=equipeDuJour(T,date,ov,surnoms,caisse), par=Object.fromEntries(gens.map(p=>[p.id,p]));
   const la=gens.filter(p=>p.la).sort((x,y)=>(x.h?x.h.a:9999)-(y.h?y.h.a:9999)||(x.h&&y.h?x.h.b-y.h.b:0)||x.prenom.localeCompare(y.prenom));
@@ -522,7 +535,7 @@ function planDuJour(T,date,ov,surnoms,caisse){
     tours.filter(t=>t.qui).forEach(t=>{const p=par[t.qui]; const oc=p.h&&enRdv(p,t.s,t.e); if(p.h&&!(present0(p,t.s,t.e)&&pausesOK(p,t.s,t.e,[p.h.ps]).length)) A.push({n:'mal',m:`${p.prenom} n’est pas disponible sur tout son tour (${fmt(t.s)} à ${fmt(t.e)})${oc?` : ${oc.t} ${fmt(oc.s)} – ${fmt(oc.e)}`:''}.`});
       else if(!p.h) A.push({n:'info',m:`${p.prenom} a des horaires libres : confirme son tour de ${fmt(t.s)}.`});});
     la.filter(p=>p.h&&p.h.ps!=null).forEach(p=>{const o=enRdv(p,p.h.ps,p.h.pe); if(o) A.push({n:'mal',m:`${p.prenom} : ${o.t} de ${fmt(o.s)} à ${fmt(o.e)} pendant la pause de la vague ${p.vg}. Change sa vague dans sa fiche.`});});
-    const du=tours.filter(t=>t.qui).map(t=>t.e-t.s), ec=Math.max(...du)-Math.min(...du); if(ec>15) A.push({n:'mal',m:`Les tours d’accueil ont ${ec} min d’écart (de ${duree(Math.min(...du))} à ${duree(Math.max(...du))}). « Proposer une autre répartition » les rééquilibre.`});
+    const {du,coupes}=dureesTours(tours), ec=Math.max(...du)-Math.min(...du); coupes.forEach(c=>A.push({n:'info',m:`Tour coupé en deux pour que tout le monde passe à l’accueil : ${par[c.qui].prenom} (${c.l.map(duree).join(' + ')}).`})); if(ec>15) A.push({n:'mal',m:`Les tours d’accueil ont ${ec} min d’écart (de ${duree(Math.min(...du))} à ${duree(Math.max(...du))}). « Proposer une autre répartition » les rééquilibre.`});
     const sans=la.filter(p=>p.acc&&!tours.some(t=>t.qui===p.id)); if(sans.length) A.push({n:'info',m:`Sans tour d’accueil : ${sans.map(p=>p.prenom).join(', ')}.`});
     for(const [k,l] of [['o1','ouvrir'],['f1','fermer']]){const q=taches.find(t=>t.k===k).qui[0]; if(!q||(!par[q].tit&&!va(ov.taches&&ov.taches[k]).length)) A.push({n:'mal',m:`Personne d’habilité pour ${l} la caisse${q?` (${par[q].prenom} par défaut)`:''}.`});}
   }
@@ -1024,7 +1037,7 @@ const A={
   borne:e=>{const l=P.tours.map(t=>({...t})),i=+e.i,n=+e.n,v=l[i][e.b]+n; const j=e.b==='s'?i-1:i+1,o=e.b==='s'?'e':'s',col=l[j]&&l[j][o]===l[i][e.b]; l[i][e.b]=v; if(col) l[j][o]=v; if(l[i].e-l[i].s<15||(col&&l[j].e-l[j].s<15)||v<480||v>1260||(l[j]&&!col&&(e.b==='s'?l[j].e>v:l[j].s<v))) return; photo();ovJ().tours=l;rendre();dlgTour(i);},
   plage:e=>{ const n=+e.n, v=(e.b==='debut'?P.plage.s:P.plage.e)+n, d=e.b==='debut'?v:P.plage.s, f=e.b==='fin'?v:P.plage.e; if(f-d<60||d<480||f>1260) return; photo(); const o=ovJ(); o[e.b]=v;
     /* tours déjà retouchés à la main : même ordre, nouvelles heures ; sinon on répartit de nouveau */
-    let garde=false; if(o.tours&&o.tours.length&&o.tours.every(t=>P.par[t.qui]&&P.par[t.qui].h)){
+    let garde=false; if(o.tours&&o.tours.length&&o.tours.every(t=>P.par[t.qui]&&P.par[t.qui].h)&&!dureesTours(o.tours).coupes.length){
       const ordre=o.tours.map(t=>P.par[t.qui]);
       const r=retendre(ordre,{s:d,e:f}); if(r){ o.tours=r.tours; garde=true; } }
     if(!garde) recalc(); rendre(); toast(`Accueil de ${fmt(d)} à ${fmt(f)}${garde?', même ordre de passage':', tours recalculés'}`,1); },
