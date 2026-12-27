@@ -84,7 +84,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 #info ul,#notes ul{list-style:none;padding:0}#info li{border-top:1px solid var(--g2);padding:8px 0}#notes{padding-bottom:30px;color:var(--g3)}#notes li{padding:3px 0}#info li button,#notes li button{text-decoration:underline;text-underline-offset:3px;font-weight:700;color:#000}
 .voir{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-bottom:8px}.voir a{color:#000;font-weight:700;text-underline-offset:4px;padding:8px 0}
 .tj{display:flex;align-items:center;gap:2px}.tj h2{margin:0!important;flex:1}.tj .ti{font:inherit;letter-spacing:inherit;line-height:inherit;text-align:left}.tj .ti::first-letter{text-transform:uppercase}.tj .ti .fin{white-space:nowrap}.tj .fin::after{content:"";display:inline-block;width:.24em;height:.24em;border:solid var(--o);border-width:0 .1em .1em 0;transform:rotate(45deg);margin:0 0 .22em .32em}.tj .fl{width:44px;height:44px;flex:none;display:grid;place-items:center;border:2px solid currentColor;font-size:24px;line-height:1;font-weight:700}.tj .fl+.fl{margin-left:6px}.tj .fl[disabled]{opacity:.25;pointer-events:none}
-.ah{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;margin-bottom:8px}.ah h3{margin:0!important;font-size:24px}.fa{display:flex;align-items:center;font-size:17px}.fa span{margin-right:10px}.fa b{min-width:66px;text-align:center;font-size:20px}.sheet .acc .fa button,.fa button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;flex:none;padding:0;border:2px solid #000;font-size:24px;font-weight:700;line-height:1;text-align:center}@media(hover:hover){.fa button:hover{background:#000;color:#fff}}
+.ah{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;margin-bottom:8px}.ah h3{margin:0!important;font-size:24px}.fa{display:flex;align-items:center;font-size:17px}.fa span{margin-right:8px;flex:none}@media(max-width:390px){.fa b{min-width:68px!important}}.fa b{min-width:80px;text-align:center;font-size:20px}.sheet .acc .fa button,.fa button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;flex:none;padding:0;border:2px solid #000;font-size:24px;font-weight:700;line-height:1;text-align:center}@media(hover:hover){.fa button:hover{background:#000;color:#fff}}
 .tjd{max-width:1280px;margin:auto;padding:10px 20px;font-size:22px}.tjd h2{font-size:22px;letter-spacing:-.02em}
 .mois{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.mois span{font-size:13px;color:var(--g3);padding:4px 0}.mois button{min-height:48px;text-align:center;font-weight:700;font-size:17px;line-height:1.1}.mois button small{display:block;font-weight:400;font-size:12px;color:var(--g3)}.mois button[disabled]{color:#b5b5b5;font-weight:400}.mois .au{box-shadow:inset 0 0 0 2px var(--o)}.mois [aria-pressed=true]{background:#000;color:#fff}.mois [aria-pressed=true] small{color:#fff}@media(hover:hover){.mois button:hover:not([aria-pressed=true]){background:var(--g1)}}
 .men{display:flex;width:100%;gap:14px;align-items:center;border-top:1px solid var(--g2);padding:10px 4px;min-height:56px;color:#000;text-decoration:none;line-height:1.25}.men b{display:block;font-size:18px}.men small{font-size:14px;color:var(--g3)}.men svg{flex:none}.men[aria-current]{background:var(--o)}.men[aria-current] small{color:#000}
@@ -174,6 +174,7 @@ dialog{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 20px));max-he
 dialog::backdrop{background:rgba(0,0,0,.6)}dialog[open]{animation:mt .18s ease-out}@keyframes mt{from{transform:translateY(14px);opacity:0}}
 .dg{padding:20px 24px 24px}.dg h2{font-size:28px;line-height:1.1;letter-spacing:-.025em;padding-right:44px;margin-bottom:4px}.dg h3{font-size:18px;margin:20px 0 4px}.dg .x{position:absolute;right:10px;top:12px;width:44px;height:44px;font-size:28px;line-height:1;text-align:center}@media(hover:hover){.dg .x:hover{background:#000;color:#fff}}.dg p{margin-bottom:10px;color:#333}
 .li{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--g2);padding:8px 6px;min-height:48px}@media(hover:hover){.li:hover{background:var(--g1)}}.li b{font-size:18px}.li .d{font-size:15px;color:var(--g3);text-align:right}.li .d.ok{color:#1b7a1b;font-weight:700}.li .d.mal{color:var(--r)}.li.on{background:var(--o)}.li.on .d{color:#000}
+dialog:focus{outline:0}.li b{white-space:nowrap}.li.tr{justify-content:flex-start}.li.tr .h{flex:0 0 112px;font-size:15px;white-space:nowrap}.li.tr .d{margin-left:auto;line-height:1.2}.sheet .dec{border-top:2px solid #000;padding-top:10px;font-size:15px;font-weight:700}
 .pas{display:flex;flex-wrap:wrap;gap:10px 26px;margin:14px 0}.pas>div{display:flex;align-items:center;gap:0}.pas span{margin-right:10px}.pas button{width:44px;height:44px;border:2px solid #000;font-weight:700;font-size:20px;text-align:center}@media(hover:hover){.pas button:hover{background:#000;color:#fff}}.pas b{min-width:74px;text-align:center;font-size:18px}
 .f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.f4 label,.ff label{font-size:14px;font-weight:700;display:grid;gap:4px}.dg input:not([type=checkbox]),.dg select{height:46px;font-size:16px;-webkit-appearance:none;appearance:none;text-align:left;border:2px solid #000;padding:0 8px;background:#fff;width:100%}
 .deux{display:grid;grid-template-columns:1fr 1fr;margin:14px 0}.deux label{border:2px solid #000;min-height:46px;display:grid;place-items:center;font-weight:700;cursor:pointer}.deux label+label{border-left:0}.deux input{position:absolute;opacity:0;width:1px!important;height:1px!important}.deux label:has(:checked){background:#000;color:#fff}.deux label:has(:focus-visible){outline:3px solid var(--o)}
@@ -186,7 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}dialog[open]{animation:mt .18s ease-o
 #print .sheet h2{font-size:42px}#print .tj .fl,#print .tj .fin::after,#print .fa{display:none}
 @media print{@page{size:A4 landscape;margin:8mm}body>*{display:none!important}body>#print{display:block!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{max-width:none;border-width:1px;grid-template-columns:43fr 57fr!important}.sheet h2{font-size:42px}.duo,.eqh{grid-template-columns:1fr 1fr!important}.sheet header{grid-template-columns:43fr 57fr!important}.eqh{grid-auto-flow:column!important;grid-template-rows:repeat(var(--n),auto)!important}.sheet{min-height:192mm;grid-template-rows:auto 1fr}.sheet .acc button{padding:12px 0}}
 </style>
-<dialog id="dlg" aria-labelledby="dt"></dialog>
+<dialog id="dlg" aria-labelledby="dt" tabindex="-1"></dialog>
 <div id="toast" hidden role="status"></div><div id="print"></div>
 <script>
 {
@@ -342,6 +343,7 @@ function fusionner(liste){
    MOTEUR 2 : l'équipe d'un jour, puis les tours d'accueil et les tâches
    ============================================================ */
 const fmt=m=>{const h=Math.floor(m/60),r=m%60;return h+'h'+(r?String(r).padStart(2,'0'):'');};
+const duree=m=>m<60?`${m} min`:fmt(m);
 const estCadre=c=>c==='rb'||c==='rba';
 function hasard(txt){let h=2166136261;for(const c of txt){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 
@@ -391,49 +393,60 @@ function plageAccueil(T,date,gens,ov){
   s=Math.ceil(s/15)*15; e=Math.floor(e/15)*15;
   return e>s?{s,e}:null;
 }
-/* Un tour chacun (deux en cas de retard ou d'effectif réduit), durées égales à 15 min près,
-   jamais pendant une pause ni hors présence. Recherche de la meilleure suite possible. */
+/* RÈGLE D'ÉQUITÉ : tous les tours durent b ou b+15 min, jamais plus d'écart, et la durée ne change
+   si possible qu'une fois dans la journée (ex. 1h le matin puis 1h15).
+   Un tour chacun (deux en cas de retard ou d'effectif réduit), jamais hors présence ni pendant le brief.
+   Si une pause empêche l'équité, elle peut glisser de 45 min au plus ; c'est alors signalé sur la feuille. */
+const memoT=new Map();
 function calculTours(gens,plage,graine){
-  if(!plage) return [];
-  const rnd=hasard(graine), pr=gens.filter(p=>p.la&&p.acc&&p.h);
-  const amp=plage.e-plage.s, MAX=14;
-  const ordre=pr.map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  let jet=[]; ordre.forEach(p=>jet.push({p,k:0}));
-  ordre.filter(p=>p.retard).forEach(p=>jet.push({p,k:1}));
-  if(jet.length*90<amp) for(const p of ordre){ if(jet.length*90>=amp) break; if(!p.retard) jet.push({p,k:1}); }
-  jet=jet.slice(0,MAX);
-  const N=jet.length, S=amp/15, ideal=amp/N, mask=1<<N;
-  const lo=Math.max(30,Math.floor(ideal/15)*15-15), hi=Math.min(105,Math.ceil(ideal/15)*15+15);
-  const prem=jet.map((j,i)=>j.k?jet.findIndex(x=>x.p===j.p&&x.k===0):-1), dbl=jet.map(j=>jet.filter(x=>x.p===j.p).length>1);
-  /* état du calcul : (heure, tours déjà faits, dernier passé). Le dernier n'est suivi que si quelqu'un fait deux tours. */
-  const L=dbl.some(Boolean)&&N<=11?N+1:1, dn=i=>L>1?i+1:0, TT=mask*L;
-  const co=new Float32Array((S+1)*TT).fill(1e9), av=new Int32Array((S+1)*TT).fill(-1); co[0]=0;
-  const seulTit=(p,s,e)=>{ if(!p.tit) return 0; for(let t=s;t<e;t+=15) if(!gens.some(o=>o!==p&&o.la&&(o.tit&&libre(o,t,t+15)))) return 1; return 0; };
-  const opts=[]; /* opts[t][i] = [[pas,cout]...] */
-  for(let t=0;t<S;t++) opts.push(jet.map(j=>{
-    const o=[], s=plage.s+t*15;
-    for(let d=lo;d<=hi;d+=15){
-      const e=s+d; if(e>plage.e||!libre(j.p,s,e)) continue;
-      const i=jet.indexOf(j), mil=(j.p.h.a+j.p.h.b)/2;
-      let c=((d-ideal)/15)**2*5+rnd()*2+seulTit(j.p,s,e)*7;
-      if(dbl[i]) c+=j.k===0?(e>mil?25:0):(s<mil?25:0);
-      if(s===j.p.h.pe) c+=1.5;
-      o.push([d/15,c]);
-    } return o; }));
-  for(let t=0;t<S;t++) for(let m=0;m<mask;m++) for(let z=0;z<L;z++){
-    const ici=(t*mask+m)*L+z, v=co[ici]; if(v>=1e9) continue;
-    const g=((t+1)*mask+m)*L; if(v+140<co[g]){co[g]=v+140;av[g]=ici;} /* 15 min sans personne : très pénalisé */
-    const dern=z?jet[z-1].p:null;
-    for(let i=0;i<N;i++){ if(m>>i&1||(prem[i]>=0&&!(m>>prem[i]&1))) continue;
-      const suite=jet[i].p===dern?45:0; /* deux tours d'affilée : seulement pour éviter un trou */
-      for(const [n,c] of opts[t][i]){ const q=((t+n)*mask+(m|1<<i))*L+dn(i), w=v+c+suite; if(w<co[q]){co[q]=w;av[q]=ici;} } }
+  if(!plage) return {tours:[],pauses:{}};
+  const pr=gens.filter(p=>p.la&&p.acc&&p.h), cle=JSON.stringify([graine,plage,gens.filter(p=>p.la&&p.h).map(p=>[p.id,p.h.a,p.h.ps,p.h.pe,p.h.b,p.acc,p.tit,p.retard])]);
+  if(memoT.has(cle)) return memoT.get(cle);
+  const amp=plage.e-plage.s, MAX=13, rnd=hasard(graine), ordre=pr.map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const base=[]; ordre.forEach(p=>base.push({p,k:0})); ordre.filter(p=>p.retard).forEach(p=>base.push({p,k:1}));
+  const seconds=ordre.filter(p=>!p.retard).sort((a,b)=>(b.h.b-b.h.a)-(a.h.b-a.h.a)); let nb=0; while((base.length+nb)*90<amp&&nb<seconds.length) nb++;
+  let best=null; const essai=(jet,b)=>{ if(jet.length>MAX) jet=jet.slice(0,MAX); const r=chercher(gens,jet,plage,b,graine); if(r&&(!best||r.cout<best.cout-1e-6)) best=r; };
+  for(let x=nb;x<=Math.min(seconds.length,nb+2);x++){
+    if(x>nb&&best&&!best.trou) break; /* on ne fait repasser quelqu'un que pour combler un trou */
+    const jet=base.concat(seconds.slice(0,x).map(p=>({p,k:1}))), T=Math.min(MAX,jet.length), b0=Math.floor(amp/T/15)*15;
+    for(const b of new Set([b0,b0+15,b0-15].map(v=>Math.max(30,Math.min(75,v))))) essai(jet,b);
   }
-  let best=-1,bv=1e9;
-  for(let m=0;m<mask;m++){ let r=0; for(let i=0;i<N;i++) if(!(m>>i&1)) r+=40; for(let z=0;z<L;z++){ const k=(S*mask+m)*L+z, v=co[k]+r; if(v<bv){bv=v;best=k;} } }
-  const out=[], lit=k=>{const x=Math.floor(k/L);return [Math.floor(x/mask),x%mask];};
-  while(best>0){ const a=av[best]; if(a<0) break; const [t1,m1]=lit(best),[t0,m0]=lit(a),d=m1^m0;
-    out.unshift({s:plage.s+t0*15,e:plage.s+t1*15,qui:d?jet[31-Math.clz32(d)].p.id:null}); best=a; }
-  return out.reduce((r,x)=>{const l=r[r.length-1]; if(l&&!l.qui&&!x.qui) l.e=x.e; else r.push(x); return r;},[]);
+  const out=best||{tours:[{s:plage.s,e:plage.e,qui:null}],pauses:{}}; if(memoT.size>400) memoT.clear(); memoT.set(cle,out); return out;
+}
+/* nouvelle pause si le tour [s,e] mord sur la pause prévue : null si impossible */
+function glisser(p,s,e){ const h=p.h; if(h.ps==null||e<=h.ps||s>=h.pe) return {n:0};
+  const L=h.pe-h.ps; if(s<=h.ps&&e-h.ps<=45&&e+L<=h.b-60) return {n:e-h.ps,ps:e,pe:e+L};
+  if(s>h.ps&&h.pe-s<=45&&s-L>=Math.max(735,dispo(p)+30)) return {n:h.pe-s,ps:s-L,pe:s}; return null; }
+/* même ordre de passage, nouvelles heures : garde les échanges faits à la main quand l'amplitude change */
+function retendre(ordre,plage){ const T=ordre.length, amp=plage.e-plage.s, b=Math.floor(amp/T/15)*15, c=(amp-T*b)/15; if(b<30||b>90||(b===90&&c)) return null; let best=null;
+  for(let d=0;d<=T-c;d++){ /* les c tours plus longs se suivent, en commençant au d-ième */ let t=plage.s,cout=d===0||d===T-c?0:12,ok=true; const tours=[],pauses={};
+    for(let i=0;i<T&&ok;i++){ const p=ordre[i],e=t+b+(i>=d&&i<d+c?15:0),g=t>=dispo(p)&&e<=p.h.b?glisser(p,t,e):null; if(!g||(g.n&&ordre.filter(x=>x===p).length>1)){ok=false;break;} if(g.n){pauses[p.id]={ps:g.ps,pe:g.pe,avant:p.h.ps};cout+=24+g.n/2;} tours.push({s:t,e,qui:p.id}); t=e; }
+    if(ok&&(!best||cout<best.cout)) best={tours,pauses,cout}; }
+  return best; }
+function chercher(gens,jet,plage,b,graine){
+  const rnd=hasard(graine+b), N=jet.length, S=(plage.e-plage.s)/15, mask=1<<N, D=[b,b+15];
+  const prem=jet.map((j,i)=>j.k?jet.findIndex(x=>x.p===j.p&&x.k===0):-1), dbl=jet.map(j=>jet.filter(x=>x.p===j.p).length>1), al=jet.map(()=>rnd()*2);
+  const seulTit=(p,s,e)=>{ if(!p.tit) return 0; for(let t=s;t<e;t+=15) if(!gens.some(o=>o!==p&&o.la&&(o.tit&&libre(o,t,t+15)))) return 1; return 0; };
+  /* état : (heure, tours déjà faits, dernier passé si quelqu'un fait deux tours, durée en cours) */
+  const L=dbl.some(Boolean)&&N<=11?N+1:1, Q=L*3, TT=mask*Q;
+  const co=new Float32Array((S+1)*TT).fill(1e9), av=new Int32Array((S+1)*TT).fill(-1); co[0]=0;
+  const opts=[]; for(let t=0;t<S;t++) opts.push(jet.map((j,i)=>D.map(d=>{ const s=plage.s+t*15, e=s+d, h=j.p.h; if(e>plage.e||s<dispo(j.p)||e>h.b) return null;
+    const g=glisser(j.p,s,e); if(!g||(g.n&&dbl[i])) return null; const mil=(h.a+h.b)/2;
+    return (g.n?24+g.n/15*7:0)+al[i]+rnd()+seulTit(j.p,s,e)*7+(dbl[i]?(j.k===0?(e>mil?25:0):(s<mil?25:0)):0)+(s===h.pe?1.5:0); })));
+  for(let t=0;t<S;t++) for(let m=0;m<mask;m++) for(let z=0;z<L;z++) for(let u=0;u<3;u++){
+    const ici=(t*mask+m)*Q+z*3+u, v=co[ici]; if(v>=1e9) continue;
+    const g=((t+1)*mask+m)*Q+u; if(v+140<co[g]){co[g]=v+140;av[g]=ici;}
+    const dern=z?jet[z-1].p:null;
+    for(let i=0;i<N;i++){ if(m>>i&1||(prem[i]>=0&&!(m>>prem[i]&1))) continue; const o=opts[t][i];
+      for(let k=0;k<2;k++){ if(o[k]==null) continue;
+        const w=v+o[k]+(jet[i].p===dern?45:0)+(u&&u!==k+1?9+Math.abs(plage.s+t*15-750)/60*1.5:0), q=((t+D[k]/15)*mask+(m|1<<i))*Q+(L>1?i+1:0)*3+k+1; if(w<co[q]){co[q]=w;av[q]=ici;} } }
+  }
+  let fin=-1,bv=1e9; for(let m=0;m<mask;m++){ let r=0; for(let i=0;i<N;i++) if(!(m>>i&1)) r+=jet[i].k&&!jet[i].p.retard?0:90; for(let x=0;x<Q;x++){ const k=(S*mask+m)*Q+x, v=co[k]+r; if(v<bv){bv=v;fin=k;} } }
+  if(fin<0) return null; const tours=[], pauses={}, lit=k=>{const x=Math.floor(k/Q);return [Math.floor(x/mask),x%mask];};
+  while(fin>0){ const a=av[fin]; if(a<0) break; const [t1,m1]=lit(fin),[t0,m0]=lit(a),d=m1^m0,p=d?jet[31-Math.clz32(d)].p:null,s=plage.s+t0*15,e=plage.s+t1*15;
+    tours.unshift({s,e,qui:p?p.id:null}); if(p){const g=glisser(p,s,e); if(g&&g.n) pauses[p.id]={ps:g.ps,pe:g.pe,avant:p.h.ps};} fin=a; }
+  const l=tours.reduce((r,x)=>{const k=r[r.length-1]; if(k&&!k.qui&&!x.qui) k.e=x.e; else r.push(x); return r;},[]);
+  return {tours:l,pauses,cout:bv,trou:l.some(t=>!t.qui)};
 }
 
 const TACHES=[
@@ -472,7 +485,8 @@ function planDuJour(T,date,ov,surnoms,caisse){
   ov=ov||{}; const gens=equipeDuJour(T,date,ov,surnoms,caisse), par=Object.fromEntries(gens.map(p=>[p.id,p]));
   const la=gens.filter(p=>p.la).sort((x,y)=>(x.h?x.h.a:9999)-(y.h?y.h.a:9999)||(x.h&&y.h?x.h.b-y.h.b:0)||x.prenom.localeCompare(y.prenom));
   const plage=plageAccueil(T,date,gens,ov), g=date+(ov.melange||'');
-  const tours=(ov.tours||calculTours(gens,plage,g)).map(t=>({...t}));
+  const auT=ov.tours?{tours:ov.tours,pauses:ov.pauses||{}}:calculTours(gens,plage,g), tours=auT.tours.map(t=>({...t})), decal=[];
+  for(const id in auT.pauses){ const p=par[id],d=auT.pauses[id]; if(p&&p.la&&p.h){ p.h={...p.h,ps:d.ps,pe:d.pe}; decal.push(p); } }
   tours.forEach(t=>{ if(t.qui&&!(par[t.qui]&&par[t.qui].la)) t.qui=null; });
   const auto=calculTaches(gens,tours,g), va=l=>(l||[]).filter(i=>par[i]&&par[i].la), taches=TACHES.map(d=>{const m=va(ov.taches&&ov.taches[d.k]);return {...d,qui:m.length||ov.fige?m:va(auto[d.k])};});
   const A=[], note=T.notes[date];
@@ -481,12 +495,13 @@ function planDuJour(T,date,ov,surnoms,caisse){
     tours.filter(t=>!t.qui).forEach(t=>A.push({n:'mal',m:`Personne à l’accueil de ${fmt(t.s)} à ${fmt(t.e)}.`}));
     tours.filter(t=>t.qui).forEach(t=>{const p=par[t.qui]; if(p.h&&!libre(p,t.s,t.e)) A.push({n:'mal',m:`${p.prenom} n’est pas disponible sur tout son tour (${fmt(t.s)} à ${fmt(t.e)}).`});
       else if(!p.h) A.push({n:'info',m:`${p.prenom} a des horaires libres : confirme son tour de ${fmt(t.s)}.`});});
+    const du=tours.filter(t=>t.qui).map(t=>t.e-t.s), ec=Math.max(...du)-Math.min(...du); if(ec>15) A.push({n:'mal',m:`Les tours d’accueil ont ${ec} min d’écart (de ${duree(Math.min(...du))} à ${duree(Math.max(...du))}). « Mélanger l’accueil » dans Configurer les rééquilibre.`});
     const sans=la.filter(p=>p.acc&&!tours.some(t=>t.qui===p.id)); if(sans.length) A.push({n:'info',m:`Sans tour d’accueil : ${sans.map(p=>p.prenom).join(', ')}.`});
     for(const [k,l] of [['o1','ouvrir'],['f1','fermer']]){const q=taches.find(t=>t.k===k).qui[0]; if(!q||(!par[q].tit&&!va(ov.taches&&ov.taches[k]).length)) A.push({n:'mal',m:`Personne d’habilité pour ${l} la caisse${q?` (${par[q].prenom} par défaut)`:''}.`});}
   }
   const dt=gens.filter(p=>p.doute); if(dt.length) A.push({n:'mal',m:`Mal lu sur la capture, à vérifier : ${dt.map(p=>p.prenom).join(', ')}. Ouvre sa fiche et valide pour confirmer.`});
   const inc=gens.filter(p=>p.st==='inconnu'); if(inc.length) A.push({n:'mal',m:`Case non reconnue pour ${inc.map(p=>`${p.prenom} (« ${p.brut} »)`).join(', ')}. Ouvre sa fiche pour corriger.`});
-  return {date,gens,par,la,plage,tours,taches,alertes:A,estime:la.some(p=>p.estime)};
+  return {date,gens,par,la,plage,tours,decal,pauses:auT.pauses,taches,alertes:A,estime:la.some(p=>p.estime)};
 }
 /* ============================================================
    MOTEUR 3 : lecture d'une capture d'écran du planning PLASMA
@@ -780,11 +795,12 @@ const NOMV={feuille:['La feuille','L’essentiel de la journée, à imprimer'],f
 function dlgMenu(){ const v=vue(), o=S.ov[S.date]||{}, ico=q=>$(q+' svg').outerHTML;
   boite(`<h2 id="dt" style="margin-bottom:14px">Menu</h2>${VUES.map(k=>`<a class="men" href="#${k}" data-v="${k}" ${k===v?'aria-current="page"':''}><span><b>${NOMV[k][0]}</b><small>${NOMV[k][1]}</small></span></a>`).join('')}${RECU?'':`<div style="height:18px"></div><button class="men" data-a="equipe">${ico('#b-eq')}<span><b>Configurer la journée</b><small>${Object.keys(o).some(k=>k!=='melange')?'Modifiée à la main':'Présences, horaires, échanges'}</small></span></button><button class="men" data-a="tableau">${ico('.large[data-a=tableau]')}<span><b>Importer un planning</b><small>Capture d’écran ou PDF</small></span></button>${H.length?'<button class="men" data-a="annuler"><span><b>Annuler la dernière modification</b></span></button>':''}`}`); }
 /* heure de fin d'accueil, réglable directement sur le planning */
+const texteDecal=()=>(P.decal||[]).map(p=>`${p.prenom} ${fmt(p.h.ps)} – ${fmt(p.h.pe)}`).join(', ');
 function finAccueil(){ if(RECU||!P.plage) return ''; const b=(n,t,l)=>`<button data-a="plage" data-b="fin" data-n="${n}" aria-label="${l}">${t}</button>`; return `<div class="fa"><span>jusqu’à</span>${b(-15,'−','Finir l’accueil 15 minutes plus tôt')}<b class="n">${fmt(P.plage.e)}</b>${b(15,'+','Finir l’accueil 15 minutes plus tard')}</div>`; }
 function groupesEquipe(){ const li=P.la.filter(p=>!p.h); return grp(P.la.filter(p=>p.h),p=>`${fmt(p.h.a)} – ${fmt(p.h.b)}`).concat(li.length?[[li.length>1?'Responsables':'Responsable',li]]:[]); }
 function feuille(){
   return `<article class="sheet"><header><div>${titreJour()}${T.site?`<p>${X(T.site)}</p>`:''}</div><div class="eqh" style="--n:${Math.ceil(groupesEquipe().length/2)}">${groupesEquipe().map(([k,q])=>`<div class="lg"><span class="n">${k}</span><span>${q.map((p,i)=>`<span class="nw">${bP(p)}${i<q.length-1?',':''}</span>`).join(' ')}</span></div>`).join('')}</div></header>
-  <div class="acc"><div class="ah"><h3>Accueil</h3>${finAccueil()}</div>${P.tours.map((t,i)=>`<button data-a="tour" data-tk="tour" data-id="${X(t.qui||'')}" data-i="${i}" class="${t.qui?'':'vide'}"><time class="n">${fmt(t.s)} – ${fmt(t.e)}</time><b>${t.qui?X(nomDe(t.qui)):'À pourvoir'}</b></button>`).join('')}</div>
+  <div class="acc"><div class="ah"><h3>Accueil</h3>${finAccueil()}</div>${P.tours.map((t,i)=>`<button data-a="tour" data-tk="tour" data-id="${X(t.qui||'')}" data-i="${i}" class="${t.qui?'':'vide'}"><time class="n">${fmt(t.s)} – ${fmt(t.e)}</time><b>${t.qui?X(nomDe(t.qui)):'À pourvoir'}</b></button>`).join('')}${P.decal.length?`<p class="dec">Pause décalée : ${X(texteDecal())}</p>`:''}</div>
   <div class="dr"><div class="duo"><div><h3>Ouverture</h3>${lt('Ouverture')}</div><div><h3>Journée</h3>${lt('Journée')}<h3 style="margin-top:22px">Fermeture</h3>${lt('Fermeture')}</div></div></div></article>`;
 }
 
@@ -832,11 +848,15 @@ function etapes(p){
 
 /* ---------- fenêtres ---------- */
 const D=$('#dlg');
-function boite(h){ D.innerHTML=`<div class="dg"><button class="x" data-a="fermer" aria-label="Fermer">×</button>${h}</div>`; if(!D.open) D.showModal(); D.scrollTop=0; }
+function boite(h){ D.innerHTML=`<div class="dg"><button class="x" data-a="fermer" aria-label="Fermer">×</button>${h}</div>`; if(!D.open) D.showModal(); D.focus({preventScroll:true}); D.scrollTop=0; }
 const etat=(p,s,e)=>{ if(!p.h) return ['Horaires libres','']; if(s<p.h.a) return [`Arrive à ${fmt(p.h.a)}`,'mal']; if(s<dispo(p)) return [`En brief jusqu’à ${fmt(dispo(p))}`,'mal']; if(e>p.h.b) return [`Part à ${fmt(p.h.b)}`,'mal']; if(!libre(p,s,e)) return [`En pause ${fmt(p.h.ps)} – ${fmt(p.h.pe)}`,'mal']; return ['Disponible','ok']; };
-function dlgTour(i){ const t=P.tours[i]; if(!t) return;
-  const r=P.la.map(p=>{const [m,c]=etat(p,t.s,t.e),au=P.tours.find((x,k)=>k!==i&&x.qui===p.id);return{p,m,c,au};}).sort((a,b)=>(a.c==='ok'?0:a.c?2:1)-(b.c==='ok'?0:b.c?2:1));
-  boite(`<h2 id="dt">Accueil ${fmt(t.s)} – ${fmt(t.e)}</h2><p>Qui prend ce tour ?</p>${r.map(({p,m,c,au})=>`<button class="li ${t.qui===p.id?'on':''}" data-a="prendre" data-i="${i}" data-id="${X(p.id)}"><b>${X(p.prenom)}</b><span class="d ${c}">${t.qui===p.id?'Y est déjà':m+(au&&t.qui?`, échange avec ${fmt(au.s)}`:'')}</span></button>`).join('')}
+function dlgTour(i){ const t=P.tours[i]; if(!t) return; const moi=t.qui&&P.par[t.qui];
+  const li=(a,data,h,p,m,c,on)=>`<button class="li tr ${on?'on':''}" data-a="${a}" ${data}><span class="n h">${h}</span><b>${X(p?p.prenom:'À pourvoir')}</b><span class="d ${c}">${X(m)}</span></button>`;
+  const l=P.tours.map((x,j)=>{ const p=P.par[x.qui], h=`${fmt(x.s)} – ${fmt(x.e)}`; if(j===i) return li('fermer','',h,p,'Tour choisi','',1);
+    if(!p) return li('echt',`data-i="${i}" data-j="${j}"`,h,null,'Déplacer ici',''); if(p===moi) return li('fermer','',h,p,'Son autre tour','');
+    const [m,c]=etat(p,t.s,t.e); if(c==='mal') return li('echt',`data-i="${i}" data-j="${j}"`,h,p,m,'mal'); if(moi&&etat(moi,x.s,x.e)[1]==='mal') return li('echt',`data-i="${i}" data-j="${j}"`,h,p,`${moi.prenom} pas libre à ${fmt(x.s)}`,'mal'); return li('echt',`data-i="${i}" data-j="${j}"`,h,p,moi?'Échanger':'Prendre ce tour','ok'); }).join('');
+  const sans=P.la.filter(p=>!P.tours.some(x=>x.qui===p.id)).map(p=>{const [m,c]=etat(p,t.s,t.e);return li('prendre',`data-i="${i}" data-id="${X(p.id)}"`,'Sans tour',p,m,c);}).join('');
+  boite(`<h2 id="dt">Accueil ${fmt(t.s)} – ${fmt(t.e)}</h2><p>${moi?`Touche quelqu’un pour échanger avec ${X(moi.prenom)}.`:'Qui prend ce tour ?'}</p>${l}${sans}
   <h3>Durée du tour</h3><div class="pas"><div><span>Début</span><button data-a="borne" data-i="${i}" data-b="s" data-n="-15" aria-label="Commencer plus tôt">−</button><b class="n">${fmt(t.s)}</b><button data-a="borne" data-i="${i}" data-b="s" data-n="15" aria-label="Commencer plus tard">+</button></div><div><span>Fin</span><button data-a="borne" data-i="${i}" data-b="e" data-n="-15" aria-label="Finir plus tôt">−</button><b class="n">${fmt(t.e)}</b><button data-a="borne" data-i="${i}" data-b="e" data-n="15" aria-label="Finir plus tard">+</button></div></div>`); }
 function dlgTache(k,i){ const t=P.taches.find(x=>x.k===k);
   boite(`<h2 id="dt">${t.t}</h2><p>${t.tit?'Normalement un CC Pro, mais tu peux choisir quelqu’un d’autre.':'Tout le monde peut s’en charger.'}${t.comme?' D’habitude, c’est la personne qui ouvre.':''}</p>${[...P.la].sort((a,b)=>t.tit?b.tit-a.tit:0).map(p=>`<button class="li ${t.qui[i]===p.id?'on':''}" data-a="confier" data-k="${k}" data-i="${i}" data-id="${X(p.id)}"><b>${X(p.prenom)}</b><span class="d ${t.tit&&!p.tit?'mal':''}">${p.h?`${fmt(p.h.a)} – ${fmt(p.h.b)}`:'Horaires libres'}${t.tit&&!p.tit?', pas habilité':''}</span></button>`).join('')}`); }
@@ -876,7 +896,7 @@ function dlgTableau(){ if(!T){ $('#fichier').click(); return; }
 
 /* ---------- partage ---------- */
 function message(){ const n=q=>q.map(nomDe).join(' et ')||'à choisir';
-  return [`Planning du ${jourLong(P.date)}`,'','ÉQUIPE',...groupesEquipe().map(([k,l])=>`${k} : ${l.map(p=>p.prenom).join(', ')}`),'','ACCUEIL',...P.tours.map(t=>`${fmt(t.s)} – ${fmt(t.e)} : ${t.qui?nomDe(t.qui):'à pourvoir'}`),...['Ouverture','Journée','Fermeture'].flatMap(g=>['',g.toUpperCase(),...P.taches.filter(t=>t.g===g).map(t=>`${t.t} : ${n(t.qui)}`)])].join('\n'); }
+  return [`Planning du ${jourLong(P.date)}`,'','ÉQUIPE',...groupesEquipe().map(([k,l])=>`${k} : ${l.map(p=>p.prenom).join(', ')}`),'','ACCUEIL',...P.tours.map(t=>`${fmt(t.s)} – ${fmt(t.e)} : ${t.qui?nomDe(t.qui):'à pourvoir'}`),...(P.decal.length?[`Pause décalée : ${texteDecal()}`]:[]),...['Ouverture','Journée','Fermeture'].flatMap(g=>['',g.toUpperCase(),...P.taches.filter(t=>t.g===g).map(t=>`${t.t} : ${n(t.qui)}`)])].join('\n'); }
 async function copier(t,ok){ try{ await navigator.clipboard.writeText(t); }catch(_){ const a=document.createElement('textarea'); a.value=t; (D.open?D:document.body).append(a); a.select(); let r=false; try{r=document.execCommand('copy');}catch(_){} a.remove(); if(!r){ D.close(); toast('La copie est bloquée ici. Sélectionne le texte à la main.'); return; } } D.close(); toast(ok); }
 function dessin(){
   const W=1754,Hh=1240,c=document.createElement('canvas'); c.width=W;c.height=Hh; const g=c.getContext('2d'); const F=(s,b)=>g.font=`${b?'bold ':''}${s}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
@@ -887,7 +907,8 @@ function dessin(){
   g.fillStyle='#fff';g.fillRect(0,0,W,Hh);g.fillStyle='#000';g.fillRect(0,0,W,Y);g.fillStyle='#ff7900';g.fillRect(0,Y,740,Hh-Y);
   g.fillStyle='#fff';let td=72;const j=jourLong(P.date),jt=j[0].toUpperCase()+j.slice(1);do{F(td--,1);}while(g.measureText(jt).width>670);tx(jt,50,Y/2+(T.site?8:24));if(T.site){F(24);g.fillStyle='#ccc';tx(T.site,50,Y/2+48);}
   let ye=(Y-he)/2+27; rangs.forEach((n,r)=>{[0,1].forEach(c=>{const b=blocs[c*mi+r];if(!b)return;const x=790+c*475;F(24,1);g.fillStyle='#ff7900';tx(b[0],x,ye);F(25);g.fillStyle='#fff';b[1].forEach((l,i)=>tx(l,x+182,ye+i*31,290));});ye+=n*31+9;});
-  g.fillStyle='#000';F(40,1);tx('Accueil',50,Y+66); const y0=Y+92, p=Math.min(116,(Hh-y0-20)/Math.max(1,P.tours.length)); P.tours.forEach((t,i)=>{const y=y0+i*p;g.fillRect(50,y,640,3);F(28);tx(`${fmt(t.s)} – ${fmt(t.e)}`,50,y+p*.62);F(Math.min(48,p*.52),1);tx(t.qui?nomDe(t.qui):'À pourvoir',260,y+p*.64,430);});
+  g.fillStyle='#000';F(40,1);tx('Accueil',50,Y+66); const y0=Y+92, p=Math.min(116,(Hh-y0-(P.decal.length?56:20))/Math.max(1,P.tours.length)); P.tours.forEach((t,i)=>{const y=y0+i*p;g.fillRect(50,y,640,3);F(28);tx(`${fmt(t.s)} – ${fmt(t.e)}`,50,y+p*.62);F(Math.min(48,p*.52),1);tx(t.qui?nomDe(t.qui):'À pourvoir',260,y+p*.64,430);});
+  if(P.decal.length){ F(23); const yb=y0+P.tours.length*p; g.fillStyle='#000'; g.fillRect(50,yb,640,3); tx(`Pause décalée : ${texteDecal()}`,50,Math.min(Hh-14,yb+34),640); }
   let z=Y+44; const pz=Math.min(76,(Hh-Y-250)/P.taches.length); ['Ouverture','Journée','Fermeture'].forEach(G=>{F(34,1);g.fillStyle='#000';tx(G,790,z+22);z+=40;P.taches.filter(t=>t.g===G).forEach(t=>{g.fillStyle='#ccc';g.fillRect(790,z,914,1.5);g.fillStyle='#000';F(26);tx(t.t,790,z+pz*.62);F(27,1);g.textAlign='right';tx(t.qui.map(nomDe).join(' et ')||'À choisir',1704,z+pz*.62,420);g.textAlign='left';z+=pz;});z+=22;});
   return c;
 }
@@ -907,7 +928,7 @@ async function image(){ const b=await new Promise(r=>dessin().toBlob(r,'image/pn
 
 /* ---------- actions ---------- */
 let tt; function toast(m,u){ const t=$('#toast'); t.innerHTML=`<span>${X(m)}</span>${u?'<button data-a="annuler">Annuler</button>':''}`; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,6000); }
-function figer(){ const o=ovJ(); if(!o.tours) o.tours=P.tours.map(t=>({...t})); return o.tours; }
+function figer(){ const o=ovJ(); if(!o.tours){ o.tours=P.tours.map(t=>({...t})); o.pauses={...P.pauses}; } return o.tours; }
 function prendre(i,id){ if(P.tours[i].qui===id){ D.close(); return; } photo(); const l=figer(), anc=l[i].qui, j=l.findIndex((t,k)=>k!==i&&t.qui===id); l[i].qui=id; if(anc&&j>=0) l[j].qui=anc; D.close(); rendre(); toast(anc&&j>=0?`${nomDe(id)} et ${nomDe(anc)} échangent leurs tours`:`${nomDe(id)} prend le tour de ${fmt(l[i].s)}`,1); }
 const gE=id=>{const o=ovJ();o.gens=o.gens||{};return o.gens[id]=o.gens[id]||{};};
 const HM={a:540,ps:735,pe:795,b:1020}, HA={a:735,ps:795,pe:855,b:1215};
@@ -923,22 +944,24 @@ function echanger(a,b){ const A1=P.par[a],B1=P.par[b]; if(a===b||!A1||!B1) retur
   if(A1.st==='cadre'||B1.st==='cadre'){ toast(`${(A1.st==='cadre'?A1:B1).prenom} a des horaires libres, rien à échanger`); return; }
   if(!A1.la&&!B1.la) return; photo(); const sw=x=>x===a?b:x===b?a:x, ta=P.tours.map(t=>({...t,qui:sw(t.qui)})), tq=P.taches.map(t=>[t,t.qui.map(sw)]), o=ovJ();
   const met=(id,q)=>{const e=gE(id); if(q.la){e.st='travail';e.h={...q.h};}else{e.st='repos';delete e.h;}}; met(a,B1); met(b,A1);
-  o.tours=ta; o.taches={}; tq.forEach(([t,q])=>{ if(!(t.tit&&q.some(x=>!P.par[x].tit))) o.taches[t.k]=q; }); if(!o.taches.o1) delete o.taches.o5;
+  o.tours=ta; o.pauses={...P.pauses}; delete o.pauses[a]; delete o.pauses[b]; o.taches={}; tq.forEach(([t,q])=>{ if(!(t.tit&&q.some(x=>!P.par[x].tit))) o.taches[t.k]=q; }); if(!o.taches.o1) delete o.taches.o5;
   rendre(); toast(A1.la&&B1.la?`${A1.prenom} et ${B1.prenom} ont échangé leurs horaires`:`${(A1.la?B1:A1).prenom} remplace ${(A1.la?A1:B1).prenom}`,1); }
 function swapTours(i,j){ if(i===j) return; const x=P.tours[i].qui,y=P.tours[j].qui; if(x===y) return; photo(); const l=figer(); l[i].qui=y; l[j].qui=x; rendre(); toast(x&&y?`${nomDe(x)} et ${nomDe(y)} échangent leurs tours`:'Tour déplacé',1); }
 function swapTaches(a,b){ const f=x=>P.taches.find(t=>t.k===x.k), x=f(a).qui[+a.i], y=f(b).qui[+b.i]; if(x===y) return; photo(); const o=ovJ(), m={...o.taches}, met=(s,v)=>{const q=[...(m[s.k]||f(s).qui)]; if(v)q[+s.i]=v; else q.splice(+s.i,1); m[s.k]=[...new Set(q)];}; met(a,y); met(b,x); o.taches=m; rendre(); toast(x&&y?`${nomDe(x)} et ${nomDe(y)} échangent leurs tâches`:'Tâche déplacée',1); }
-const recalc=()=>{ const o=ovJ(); delete o.tours; };
+const recalc=()=>{ const o=ovJ(); delete o.tours; delete o.pauses; };
 const A={
   choisir:()=>$('#fichier').click(), coller, demo, 'demo-vue':()=>{ if(!T) setTimeout(demo); else setTimeout(()=>ouvrir()); }, tableau:dlgTableau, equipe:()=>{EQ=!EQ;if(D.open)D.close();rendre();scrollTo({top:0,behavior:'smooth'});}, menu:dlgMenu, calendrier:()=>dlgCalendrier(), mois:e=>dlgCalendrier(e.m), absent:e=>absent(e.id), present:e=>present(e.id), 'plus-gens':dlgPlus, venir:e=>{D.close();present(e.id);}, partager:dlgPartager, fermer:()=>D.close(),
   jour:e=>{if(!e.d)return;S.date=e.d;tDir=null;if(D.open)D.close();rendre();},
-  tour:e=>dlgTour(+e.i), tache:e=>dlgTache(e.k,+e.i), gens:e=>dlgGens(e.id), prendre:e=>prendre(+e.i,e.id),
+  tour:e=>dlgTour(+e.i), tache:e=>dlgTache(e.k,+e.i), gens:e=>dlgGens(e.id), prendre:e=>prendre(+e.i,e.id), echt:e=>{D.close();swapTours(+e.i,+e.j);},
   confier:e=>confier(e.k,+e.i,e.id),
-  borne:e=>{const l=P.tours.map(t=>({...t})),i=+e.i,n=+e.n,v=l[i][e.b]+n; const j=e.b==='s'?i-1:i+1,o=e.b==='s'?'e':'s',col=l[j]&&l[j][o]===l[i][e.b]; l[i][e.b]=v; if(col) l[j][o]=v; if(l[i].e-l[i].s<15||(col&&l[j].e-l[j].s<15)||v<480||v>1260||(l[j]&&!col&&(e.b==='s'?l[j].e>v:l[j].s<v))) return; photo();ovJ().tours=l;rendre();dlgTour(i);},
+  borne:e=>{const l=P.tours.map(t=>({...t})),i=+e.i,n=+e.n,v=l[i][e.b]+n; const j=e.b==='s'?i-1:i+1,o=e.b==='s'?'e':'s',col=l[j]&&l[j][o]===l[i][e.b]; l[i][e.b]=v; if(col) l[j][o]=v; if(l[i].e-l[i].s<15||(col&&l[j].e-l[j].s<15)||v<480||v>1260||(l[j]&&!col&&(e.b==='s'?l[j].e>v:l[j].s<v))) return; photo();const o9=ovJ();o9.pauses={...P.pauses};o9.tours=l;rendre();dlgTour(i);},
   plage:e=>{ const n=+e.n, v=(e.b==='debut'?P.plage.s:P.plage.e)+n, d=e.b==='debut'?v:P.plage.s, f=e.b==='fin'?v:P.plage.e; if(f-d<60||d<480||f>1260) return; photo(); const o=ovJ(); o[e.b]=v;
-    /* tours déjà retouchés à la main : on n'ajuste que le premier ou le dernier, sinon on répartit de nouveau */
-    let garde=false; if(o.tours&&o.tours.length){ const l=o.tours.map(t=>({...t})), t=e.b==='debut'?l[0]:l[l.length-1]; t[e.b==='debut'?'s':'e']=v; const p=P.par[t.qui], dr=t.e-t.s; if(dr>=30&&dr<=105&&p&&(!p.h||libre(p,t.s,t.e))){ o.tours=l; garde=true; } }
-    if(!garde) recalc(); rendre(); toast(`Accueil de ${fmt(d)} à ${fmt(f)}${garde?'':', tours recalculés'}`,1); },
-  melange:()=>{photo();const o=ovJ();o.melange=(o.melange||0)+1;delete o.tours;delete o.taches;rendre();toast('Nouvelle répartition',1);},
+    /* tours déjà retouchés à la main : même ordre, nouvelles heures ; sinon on répartit de nouveau */
+    let garde=false; if(o.tours&&o.tours.length&&o.tours.every(t=>P.par[t.qui]&&P.par[t.qui].h)){
+      const ordre=o.tours.map(t=>{const p=P.par[t.qui],z=P.pauses[p.id];return z?{...p,h:{...p.h,ps:z.avant,pe:z.avant+z.pe-z.ps}}:p;}), uni={}; ordre.forEach((p,k)=>ordre[k]=uni[p.id]=uni[p.id]||p);
+      const r=retendre(ordre,{s:d,e:f}); if(r){ o.tours=r.tours; o.pauses=r.pauses; garde=true; } }
+    if(!garde) recalc(); rendre(); toast(`Accueil de ${fmt(d)} à ${fmt(f)}${garde?', même ordre de passage':', tours recalculés'}`,1); },
+  melange:()=>{photo();const o=ovJ();o.melange=(o.melange||0)+1;delete o.tours;delete o.pauses;delete o.taches;rendre();toast('Nouvelle répartition',1);},
   annuler:()=>{if(!H.length)return;[S.ov,S.noms,S.caisse]=JSON.parse(H.pop());D.close();rendre();toast('Annulé');},
   origine:()=>{photo();delete S.ov[S.date];D.close();rendre();toast('Retour au tableau de service',1);},
   'origine-1':e=>{photo();delete ovJ().gens[e.id];recalc();D.close();rendre();toast('Horaires du tableau rétablis',1);},
