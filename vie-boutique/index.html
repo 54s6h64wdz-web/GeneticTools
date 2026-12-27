@@ -45,7 +45,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 <style>#top{padding-top:env(safe-area-inset-top)!important}</style>
 <header id="top"><h1><i></i><span>Vie Boutique</span></h1>
 <nav id="tabs" class="app" aria-label="Interface"><a href="#feuille">La feuille</a><a href="#frise">La frise</a><a href="#direct">Le direct</a></nav>
-<div id="acts"><button data-a="tableau" class="app large"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 15.5V4M7 8.5 12 3.5l5 5M3.5 15v5.5h17V15"/></svg>Importer</button><button data-a="partager" class="p app">Partager</button><button data-a="menu" class="app petit" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
+<div id="acts"><button data-a="tableau" class="app large"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 15.5V4M7 8.5 12 3.5l5 5M3.5 15v5.5h17V15"/></svg>Importer</button><button data-a="coller" class="w app">Coller<span> le planning</span></button><button data-a="partager" class="p app">Partager</button><button data-a="menu" class="app petit" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
 
 <style>
 #depot{background:var(--o)}
@@ -91,7 +91,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 .ren{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;border:2px solid #000;padding:14px;margin:14px 0 6px}.ren .btn{padding-inline:8px;white-space:nowrap}.ren label{font-size:14px;font-weight:700;display:grid;gap:4px}
 .tjd{max-width:1280px;margin:auto;padding:10px 20px;font-size:22px}.tjd h2{font-size:22px;letter-spacing:-.02em}
 .mois{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.mois span{font-size:13px;color:var(--g3);padding:4px 0}.mois button{min-height:48px;text-align:center;font-weight:700;font-size:17px;line-height:1.1}.mois button small{display:block;font-weight:400;font-size:12px;color:var(--g3)}.mois button[disabled]{color:#b5b5b5;font-weight:400}.mois .au{box-shadow:inset 0 0 0 2px var(--o)}.mois [aria-pressed=true]{background:#000;color:#fff}.mois [aria-pressed=true] small{color:#fff}@media(hover:hover){.mois button:hover:not([aria-pressed=true]){background:var(--g1)}}
-#acts [data-a=menu]{position:relative}#acts [data-a=menu]:not([data-n=""])[data-n]::after{content:attr(data-n);position:absolute;top:7px;right:5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:var(--r);color:#fff;font-size:12px;font-weight:700;line-height:19px;text-align:center}.ver{border:2px solid var(--r);padding:12px 14px;margin-bottom:18px}.ver>b{color:var(--r);font-size:17px}.ver ul{list-style:none;padding:0;margin:4px 0 0}.ver li{padding:6px 0;font-size:16px;line-height:1.35}.ver li+li{border-top:1px solid var(--g2)}.ver button{text-decoration:underline;text-underline-offset:3px;font-weight:700}.men{display:flex;width:100%;gap:14px;align-items:center;border-top:1px solid var(--g2);padding:10px 4px;min-height:56px;color:#000;text-decoration:none;line-height:1.25}.men b{display:block;font-size:18px}.men small{font-size:14px;color:var(--g3)}.men svg{flex:none}.men[aria-current]{background:var(--o)}.men[aria-current] small{color:#000}
+#acts .w{background:#fff;color:#000;white-space:nowrap}#acts .w:hover{color:#000}@media(hover:hover){#acts .w:hover{background:#d6d6d6}}#acts .w+.p{margin-left:-4px}@media(max-width:520px){#top:has(.w:not([hidden])) h1>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}@media(max-width:380px){#acts button{padding:0 8px!important}}@media(max-width:345px){#acts .w span{display:none}#top h1{padding:10px!important}#top{gap:0!important}}#acts [data-a=menu]{position:relative}#acts [data-a=menu]:not([data-n=""])[data-n]::after{content:attr(data-n);position:absolute;top:7px;right:5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:var(--r);color:#fff;font-size:12px;font-weight:700;line-height:19px;text-align:center}.ver{border:2px solid var(--r);padding:12px 14px;margin-bottom:18px}.ver>b{color:var(--r);font-size:17px}.ver ul{list-style:none;padding:0;margin:4px 0 0}.ver li{padding:6px 0;font-size:16px;line-height:1.35}.ver li+li{border-top:1px solid var(--g2)}.ver button{text-decoration:underline;text-underline-offset:3px;font-weight:700}.men{display:flex;width:100%;gap:14px;align-items:center;border-top:1px solid var(--g2);padding:10px 4px;min-height:56px;color:#000;text-decoration:none;line-height:1.25}.men b{display:block;font-size:18px}.men small{font-size:14px;color:var(--g3)}.men svg{flex:none}.men[aria-current]{background:var(--o)}.men[aria-current] small{color:#000}
 
 </style>
 <main id="app" hidden>
@@ -320,14 +320,23 @@ async function lirePDF(data,pdfjs,avance){
 
 /* Plusieurs tableaux déposés : le plus récent gagne, mais on garde les horaires complets
    d'un tableau court quand le tableau long annonce la même heure d'arrivée. */
+const cleCase=c=>!c||c.st==='rien'?'':c.st==='travail'?(h=>`${h.a}-${h.b}`)(completer(c.h)):c.st;
+/* RÈGLE : le dernier planning donné fait foi sur les jours qu'il couvre. Qui n'y figure plus n'est plus prévu ces jours-là
+   (personnes en arrêt laissées hors de la capture). Exception : deux captures du même tableau, haut puis bas, se complètent. */
+function complete(o,T,dern){
+  if(!T.recu||T.recu===dern||T.illisibles) return true; const la=id=>Object.keys(o.cases[id]||{}).some(d=>d>=T.debut&&d<=T.fin), ids=Object.keys(T.gens), com=ids.filter(la); if(com.length*2<ids.length) return true;
+  return com.length<ids.length&&T.recu-dern<18e5&&com.every(id=>Object.keys(T.cases[id]).every(d=>T.cases[id][d].doute||cleCase(T.cases[id][d])===cleCase(o.cases[id][d])));
+}
 function fusionner(liste){
-  const o={debut:'',fin:'',site:'',gens:{},cases:{},notes:{},mentions:{},edition:''};
-  [...liste].sort((a,b)=>a.edition.localeCompare(b.edition)).forEach(T=>{
+  const o={debut:'',fin:'',site:'',gens:{},cases:{},notes:{},mentions:{},edition:''}; let dern=0;
+  liste.forEach(T=>{
+    if(!complete(o,T,dern)) for(const id in o.cases) for(const d in o.cases[id]) if(d>=T.debut&&d<=T.fin&&!(T.cases[id]||{})[d]) delete o.cases[id][d];
+    dern=T.recu||0;
     if(!o.debut||T.debut<o.debut)o.debut=T.debut; if(T.fin>o.fin)o.fin=T.fin;
     o.site=T.site||o.site; o.edition=T.edition; Object.assign(o.gens,T.gens);
     for(const id in T.cases){const c=o.cases[id]=o.cases[id]||{};
       for(const d in T.cases[id]){const n=T.cases[id][d],v=c[d];
-        if(v&&n.doute&&!v.doute) continue; if(v&&v.exact&&!n.exact&&v.st===n.st&&v.h&&n.h&&v.h.a===n.h.a) continue; c[d]=n;}}
+        if(v&&n.doute&&!v.doute&&cleCase(n)===cleCase(v)) continue; if(v&&v.exact&&!n.exact&&v.st===n.st&&v.h&&n.h&&v.h.a===n.h.a) continue; c[d]=n;}}
     for(const d in T.notes){ if(T.notes[d].ferme!=null||!o.notes[d]) o.notes[d]=T.notes[d]; }
     for(const id in T.mentions) o.mentions[id]=Object.assign(o.mentions[id]||{},T.mentions[id]);
   });
@@ -653,11 +662,8 @@ async function lireImage(bmp,z,ocr,avance){
   const mt=new Date(), R={edition:iso(mt)+' '+mt.toTimeString().slice(0,5),debut:J[0].d,fin:J[J.length-1].d,site:'',capture:true,gens:{},cases:{},notes:{},mentions:{},doutes:0};
   const ids=lignes.map((_,i)=>{ const n=noms[i].replace(/[|_\[\]{}]/g,' ').replace(/\s*\(.*$/,'').replace(/[^\p{L}' -]/gu,'').replace(/\s+/g,' ').trim(); if((n.match(/\p{L}/gu)||[]).length<4) return null; const id=n.toUpperCase(); let mm=nu(mets[i]).replace(/[^A-Z ]/g,'').trim(), b=null; ['CC ALT','CC PRO','CC','RB ADJ','RB','ALD'].forEach(v=>{const e=lev(mm,v);if(!b||e<b[1])b=[v,e];}); if(!b||b[1]>2)b=['']; R.gens[id]={id,nom:n,prenom:lirePrenom(n),metier:metier(b[0])}; R.cases[id]={}; return id; });
   cases.forEach(c=>{ const id=ids[c.li]; if(!id) return; if(c.x!=null){ const h=c.x.match(/(\d\d)[.,:h ]?(\d\d)\D+(\d\d)[.,:h ]?(\d\d)/), v=h?+h[1]*60+ +h[2]:null; R.notes[J[c.k].d]={ferme:v>=600&&v<=1260&&v%15===0?v:null,raw:c.x}; return; } if(c.v&&c.coupe&&c.v.st==='travail') c.v.doute=true; if(c.v) for(let k=c.k;k<=c.f;k++){R.cases[id][J[k].d]=c.v;if(c.v.doute)R.doutes++;} });
-  hors.forEach(li=>{ if(ids[li]){ delete R.gens[ids[li]]; delete R.cases[ids[li]]; } }); R.decalage=dec;
+  hors.forEach(li=>{ if(ids[li]){ delete R.gens[ids[li]]; delete R.cases[ids[li]]; } }); R.decalage=dec; R.illisibles=ids.filter((x,i)=>!x&&!hors.includes(i)).length;
   if(!Object.keys(R.gens).length) throw new Error('capture');
-  /* « 18 employé(s) » dans le titre : la capture montre-t-elle tout le monde ? */
-  const hautT=toile(W*2,Math.max(8,yh)*2); hautT.getContext('2d').drawImage(base,0,0,W,Math.max(4,yh),0,0,hautT.width,hautT.height);
-  if(yh>10){ await avance('Vérification',1,1); const t=(await ocr(hautT,{psm:'11',liste:''})).text, m=t.match(/(\d{1,3})\s*[eé]mpl/i); if(m) R.total=+m[1]; }
   return R;
 }
 /* un nom lu à une ou deux lettres près est la même personne que dans un tableau déjà chargé */
@@ -760,13 +766,23 @@ async function deposer(files){
     }catch(e){ console.error(e); rates.push(ERR[e.message]?e.message:img(f)?'capture':'format'); } } finally { if(oeil) oeil.fin(); occupe=false; }
   L.hidden=true; L.querySelector('i').style.width=0; $('#fichier').value=''; if(D.open) D.close();
   if(!lus.length){ echec(ERR[rates[0]]); return; }
+  const avant=T&&!S.demo&&!RECU&&S.tables.length?T:null, vuJ=avant&&S.date;
   if(S.demo) Object.assign(S,{tables:[],ov:{},noms:{},caisse:{},moi:null}); S.demo=false;
+  /* le dernier planning donné fait foi : on garde l'ordre d'arrivée */
+  const mnt=Date.now(); lus.sort((x,y)=>x.edition.localeCompare(y.edition)).forEach(x=>x.recu=mnt);
   /* un autre site ne se mélange pas avec le précédent ; un PDF remplace celui de la même période, les captures se complètent */
   const site=lus.map(l=>l.site).find(Boolean); S.tables=S.tables.filter(t=>(!site||!t.site||t.site===site)&&!lus.some(l=>!l.capture&&!t.capture&&l.debut===t.debut&&l.fin===t.fin)).concat(lus); H=[];
-  const a=auj(), l=lus.find(x=>x.debut<=a&&a<=x.fin); ouvrir(l?a:lus[lus.length-1].debut);
+  /* mise à jour d'un planning déjà chargé : on reste sur le jour affiché, et les cases qui ont changé l'emportent sur les retouches */
+  const chg=avant?majOv(avant,fusionner(S.tables)):null, dans=d=>d&&lus.some(x=>x.debut<=d&&d<=x.fin), a=auj(); ouvrir(dans(vuJ)?vuJ:dans(a)?a:lus[lus.length-1].debut);
   const q=lus[lus.length-1], nj=Math.round((dIso(q.fin)-dIso(q.debut))/864e5)+1, dts=lus.reduce((s,x)=>s+(x.doutes||0),0);
-  toast(`${q.capture?'Capture lue':'Tableau lu'} : ${Object.keys(q.gens).length} personnes, ${nj} jour${nj>1?'s':''}${dts?`, ${dts} case${dts>1?'s':''} à vérifier`:''}${rates.length?`. ${rates.length} fichier non reconnu`:''}`);
+  const mj=chg&&dans(vuJ)?`Planning mis à jour, ${chg.length?`${chg.length} changement${chg.length>1?'s':''} : ${chg.slice(0,3).join(', ')}${chg.length>3?'…':''}`:'aucun changement'}`:'';
+  toast(`${mj||`${q.capture?'Capture lue':'Tableau lu'} : ${Object.keys(q.gens).length} personnes, ${nj} jour${nj>1?'s':''}`}${dts?`, ${dts} case${dts>1?'s':''} à vérifier`:''}${rates.length?`. ${rates.length} fichier non reconnu`:''}`);
 }
+/* cases différentes entre deux versions du tableau : renvoie « Prénom, mar. 29 » et retire les retouches devenues fausses */
+function majOv(av,ap){ const r=[], cle=c=>c&&(c.st==='travail'||c.st==='cadre'||c.st==='inconnu')?cleCase(c):''; /* repos ou absence : même effet */
+  for(const id in ap.cases) for(const d of new Set([...Object.keys(ap.cases[id]),...Object.keys(av.cases[id]||{})])){ const x=ap.cases[id][d], v=(av.cases[id]||{})[d]; if(d<av.debut||d>av.fin||cle(x)===cle(v)) continue;
+    r.push([d,`${S.noms[id]||ap.gens[id].prenom} ${JOURS[dIso(d).getDay()].slice(0,3)}. ${dIso(d).getDate()}`]); const o=S.ov[d]; if(!o) continue; delete o.tours; delete o.pauses; delete o.taches; const e=(o.gens||{})[id]; if(e){ delete e.st; delete e.h; delete e.vague; if(!Object.keys(e).length) delete o.gens[id]; } if(o.gens&&!Object.keys(o.gens).length) delete o.gens; }
+  return r.sort((p,q)=>p[0]<q[0]?-1:1).map(x=>x[1]); }
 function ouvrir(d){ T=fusionner(S.tables); const a=auj();
   const dedans=x=>x&&x>=T.debut&&x<=T.fin;
   /* on ne rouvre jamais sur un jour passé si aujourd'hui est dans le tableau, ni sur un jour fermé */
@@ -785,9 +801,8 @@ function rendre(){
   document.body.classList.toggle('recu',!!RECU); $('#recu').hidden=$('#recu2').hidden=!RECU; $('#v-moi').hidden=!(RECU&&vu!=='direct'&&P.la.length);
   if(RECU){ pastille([]); $('#notes').innerHTML=voirAussi(); $$('#tabs a').forEach(a=>a.hash==='#'+vu?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#recu').textContent=`${jourLong(P.date).replace(/^./,c=>c.toUpperCase())}, partagé le ${RECU.le}${P.date<auj()?'. Attention, cette journée est passée.':''}`; VUES.forEach(v=>$('#v-'+v).hidden=v!==vu); $('#v-'+vu).innerHTML=({feuille,frise,direct})[vu](); if(vu!=='direct') $('#v-moi').innerHTML=blocMoi(); return; }
   $$('#tabs a').forEach(a=>a.hash==='#'+S.vue?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const cap0=S.tables.find(t=>t.capture&&t.total>Object.keys(T.gens).length&&t.debut<=S.date&&S.date<=t.fin), li=l=>`<ul>${l.map(m=>`<li>${m}</li>`).join('')}</ul>`;
+  const li=l=>`<ul>${l.map(m=>`<li>${m}</li>`).join('')}</ul>`;
   const verif=P.alertes.filter(a=>a.n==='mal').map(a=>X(a.m)), notes=P.alertes.filter(a=>a.n!=='mal').map(a=>X(a.m));
-  if(cap0) verif.push(`La capture montre ${Object.keys(T.gens).length} personnes sur ${+cap0.total}. <button data-a="tableau">Ajoute une capture</button> du bas de la liste pour avoir tout le monde.`);
   if(P.estime) notes.push('Heures de fin estimées : sur un tableau long, PLASMA n’imprime que l’heure d’arrivée. <button data-a="tableau">Ajoute l’export de la semaine</button> pour les horaires exacts.');
   if(S.demo) notes.unshift('Équipe fictive, pour essayer. <button data-a="tableau">Importer mon planning</button>');
   pastille(verif);
@@ -918,7 +933,7 @@ function dlgPartager(){ if(!P.la.length){ toast('Personne de prévu ce jour-là,
   /* l'image est prête avant le clic : le partage s'ouvre alors sans attente */
   dessin().toBlob(b=>{ IMG=b; const x=$('#b-env'); if(x) x.disabled=false; },'image/png'); }
 function dlgTableau(){ if(!T){ $('#fichier').click(); return; }
-  boite(`<h2 id="dt">Importer un planning</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Tu peux ajouter des PDF ou des captures : le plus récent l’emporte.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="coller">Coller une capture</button><button class="btn" data-a="choisir">${S.demo?'Déposer mon tableau':'Choisir un fichier'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
+  boite(`<h2 id="dt">Importer un planning</h2><p>${S.demo?'Tu utilises une équipe fictive.':`${T.site?X(T.site)+', du':'Du'} ${jourLong(T.debut)} au ${jourLong(T.fin)}. Le dernier planning collé ou importé fait foi.`}</p>${S.demo?'':S.tables.map(t=>`<div class="li"><span>${X(jourLong(t.debut))} → ${X(jourLong(t.fin))}</span><span class="d">${t.capture?'capture ajoutée':'édité'} le ${X(t.edition.slice(0,10).split('-').reverse().join('/'))} ${X(t.edition.slice(11))}</span></div>`).join('')}<div class="pied"><button class="btn o" data-a="coller">Coller une capture</button><button class="btn" data-a="choisir">${S.demo?'Déposer mon tableau':'Choisir un fichier'}</button><button class="btn" data-a="vider">Tout effacer</button></div>`); }
 
 /* ---------- partage ---------- */
 function message(){ const n=q=>q.map(nomDe).join(' et ')||'à choisir';
