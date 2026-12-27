@@ -1067,7 +1067,8 @@ const A={
       const ordre=o.tours.map(t=>P.par[t.qui]);
       const r=retendre(ordre,{s:d,e:f}); if(r){ o.tours=r.tours; garde=true; } }
     if(!garde) recalc(); rendre(); if(D.open&&$('#m-deb')){ dlgMenu(); return; } toast(`Accueil de ${fmt(d)} à ${fmt(f)}${garde?', même ordre de passage':', tours recalculés'}`,1); },
-  melange:()=>{photo();const o=ovJ();o.melange=(o.melange||0)+1;delete o.tours;delete o.pauses;delete o.taches;rendre();toast('Accueil et tâches redistribués',1);},
+  melange:()=>boite(`<h2 id="dt">Tout redistribuer ?</h2><p>Le planning complet du ${X(jourLong(P.date))} sera remplacé intégralement par un autre : tous les tours d’accueil et toutes les tâches, même ceux que tu as changés à la main.</p><p>L’équipe, les horaires et les RDV ne bougent pas.</p><div class="pied"><button class="btn o" data-a="melange-ok">Oui, tout remplacer</button><button class="btn" data-a="fermer">Garder ce planning</button></div><p style="margin:16px 0 0;font-size:15px">Pour changer une seule personne, touche plutôt son tour ou sa tâche.</p>`),
+  'melange-ok':()=>{D.close();photo();const o=ovJ();o.melange=(o.melange||0)+1;delete o.tours;delete o.pauses;delete o.taches;rendre();toast('Accueil et tâches redistribués',1);},
   vague:e=>{ const t=typique(e.z,$('#fg').dataset.id); for(const k of ['a','b']) $('#g-'+k).value=hh(t[k]); const f=$('#fg'); f.la.value='1'; f.vg.value=e.z==='a'?'2':'1'; f.dataset.vg='auto'; },
   'occ-plus':()=>{ const d=$('#ocs').lastElementChild, s=d?Math.min(1185,mh(d.querySelectorAll('input')[1].value)||900):900; $('#ocs').insertAdjacentHTML('beforeend',ligneOcc({t:TOCC[0],s,e:s+60})); $('#ocs').lastElementChild.scrollIntoView({block:'nearest'}); },
   'occ-x':(d,b)=>b.closest('.oc-l').remove(),
