@@ -576,13 +576,16 @@ async function lireImage(bmp,z,ocr,avance){
   const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   /* couleur dominante d'une zone */
   const fond=(x0,y0,x1,y1)=>{const m=new Map();for(let y=Math.round(y0);y<y1;y++)for(let x=Math.round(x0);x<x1;x++){const c=at(x,y),k=((c[0]+16)>>5)<<8|((c[1]+16)>>5)<<4|(c[2]+16)>>5;const e=m.get(k)||[0,0,0,0];e[0]++;e[1]+=c[0];e[2]+=c[1];e[3]+=c[2];m.set(k,e);}let b=[0];for(const e of m.values())if(e[0]>b[0])b=e;return [b[1]/b[0],b[2]/b[0],b[3]/b[0]];};
+  /* couleur d'une pastille : la teinte qui rassemble le plus de pixels voisins, pour ne pas prendre celle du texte quand l'image est compressée */
+  const teinte=(x0,y0,x1,y1)=>{const m=new Map(),l=[];for(let y=Math.round(y0);y<y1;y++)for(let x=Math.round(x0);x<x1;x++){const c=at(x,y),k=((c[0]+16)>>5)<<8|((c[1]+16)>>5)<<4|(c[2]+16)>>5;l.push(c);const e=m.get(k)||[0,0,0,0];e[0]++;e[1]+=c[0];e[2]+=c[1];e[3]+=c[2];m.set(k,e);} if(!l.length) return [255,255,255];
+    let b=[0];for(const e of [...m.values()].sort((a,b)=>b[0]-a[0]).slice(0,6)){const F=[e[1]/e[0],e[2]/e[0],e[3]/e[0]],s=[0,0,0,0];for(const c of l)if(dist(c,F)<48){s[0]++;s[1]+=c[0];s[2]+=c[1];s[3]+=c[2];}if(s[0]>b[0])b=s;}return [b[1]/b[0],b[2]/b[0],b[3]/b[0]];};
   /* traits : un pixel nettement plus sombre que ses voisins de part et d'autre */
   const groupe=(l,g)=>l.reduce((r,v)=>{const d=r[r.length-1];if(d&&v[0]-d[d.length-1][0]<=g)d.push(v);else r.push([v]);return r;},[]).map(g=>g.reduce((a,b)=>b[1]>a[1]?b:a)[0]);
   const d=2, hz=[]; const xa=Math.round(W*.012), xb=Math.round(Math.max(W*.13,Math.min(W*.25,140)));
   for(let y=d;y<H-d;y++){let n=0;for(let x=xa;x<xb;x++){const l=lum(x,y);if(lum(x,y-d)-l>14&&lum(x,y+d)-l>14)n++;}const s=n/(xb-xa);if(s>.55)hz.push([y,s]);}
   let ys=groupe(hz,3);
-  /* en-tête : bande gris-vert ; les lignes de l'équipe sont dessous */
-  const entete=c=>Math.max(...c)-Math.min(...c)<45&&Math.max(...c)<225&&Math.max(...c)>150&&c[1]>=c[2]+6;
+  /* en-tête : bande grise ; les lignes de l'équipe sont dessous */
+  const entete=c=>Math.max(...c)-Math.min(...c)<45&&Math.max(...c)<225&&Math.max(...c)>150&&(c[1]>=c[2]+6||c[2]>=c[0]+8); /* gris-vert, ou gris-bleu selon le navigateur */
   let y0=0; for(let y=Math.round(H*.6);y>4;y--){ if(entete(fond(xa,y-3,xb,y+1))){y0=y;break;} }
   let yh=y0; for(let y=y0,trou=0;y>4&&trou<22;y-=2){ if(entete(fond(xa,y-3,xb,y))){yh=y-3;trou=0;}else trou+=2; } /* le texte de l'en-tête crée de petits trous */
   if(!y0||y0-yh<14) throw new Error('capture');
@@ -596,6 +599,9 @@ async function lireImage(bmp,z,ocr,avance){
   if(bord-fin>hl*1.4){ const l=[]; for(let y=Math.round(fin+hl*.7);y<bord-hl*.6;y++){let n=0;for(let x=xa;x<xb;x++)if(Math.abs(lum(x,y+1)-lum(x,y-1))>12)n++;l.push([y,n/(xb-xa)]);} const m=l.filter(v=>v[1]>.6); if(m.length){ys.push(groupe(m,3)[0]);} }
   fin=ys[ys.length-1]; if(bord-fin>hl*.6) ys.push(Math.min(bord,fin+hl+1));
   const lignes=[]; for(let i=0;i<ys.length-1;i++) if(ys[i+1]-ys[i]>hl*.7) lignes.push([ys[i]+1,ys[i+1]]);
+  /* trait trop pâle au bord d'une ligne sélectionnée (fond coloré) : deux personnes ne doivent pas rester collées */
+  for(let i=0;i<lignes.length;i++){ const [a,b]=lignes[i]; if(b-a<hl*1.65) continue; const ha=fond(xa,a+3,xb,a+hl*.75), ba=fond(xa,a+hl*1.25,xb,Math.min(b-2,a+hl*1.8)); let y=0; if(dist(ha,ba)>38){ const n=Math.round(Math.min(b-a,hl*1.9)), r=[]; for(let v=0;v<n;v++){ let s=0; for(let x=xa;x<xb;x+=2){ const p=at(x,Math.round(a)+v), q=dist(p,ha)-dist(p,ba); s+=q>0?1:-1; } r.push(s); } let m=-1e9; for(let v=Math.round(hl*.7);v<n-hl*.5;v++){ let s=0; r.forEach((w,k)=>s+=k<v?-w:w); if(s>m){m=s;y=Math.round(a)+v;} } }
+    if(y&&y-a>hl*.7&&b-y>hl*.7) lignes.splice(i,1,[a,y],[y+1,b]); }
   /* une bande noire ou vide sous le tableau n'est pas une ligne */
   while(lignes.length&&Math.max(...fond(xa,lignes[lignes.length-1][0]+2,xb,lignes[lignes.length-1][0]+hl*.7))<90) lignes.pop();
   if(!lignes.length) throw new Error('capture');
@@ -662,38 +668,50 @@ async function lireImage(bmp,z,ocr,avance){
 
   /* cases : couleur, fusion sur plusieurs jours, puis texte */
   const cases=[], hors=[]; const blanc=c=>Math.min(...c)>232||(c[1]>=c[0]&&c[1]>c[2]&&c[1]>235&&c[2]>175&&c[0]>190);
-  const genre=c=>{const [r,g,b]=c;if(blanc(c))return'blanc';if(r>205&&g>75&&b<70&&g-b>40&&r-g>60&&g<170)return'orange';if(r>130&&r>g+65&&r>b+65&&Math.abs(g-b)<45)return'rouge';if(r>190&&g>185&&b<r-45&&r>=g-14)return'jaune';if(b>r+15&&b>g-12)return b-r>90?'ferie':'repos';if(g>r+15&&g>b+40)return'vert';if(Math.max(r,g,b)-Math.min(r,g,b)<16)return r<160?'gris':'cea';return'autre';};
+  const HEURES=['rouge','jaune','violet']; /* couleurs des cases qui portent des horaires ; moutarde, vert et orange sont des absences */
+  const genre=c=>{const [r,g,b]=c;if(blanc(c))return'blanc';if(r>205&&g>75&&b<70&&g-b>40&&r-g>60&&g<170)return'orange';if(r>130&&r>g+65&&r>b+65&&Math.abs(g-b)<45)return'rouge';if(r>190&&g>185&&b<r-45&&r>=g-14)return r<246&&g<246&&b<90?'moutarde':'jaune';if(Math.abs(r-g)<18&&r>90&&r<175&&b>r+55)return'violet';if(b>r+15&&b>g-12)return b-r>90?'ferie':'repos';if(g>r+15&&g>b+40)return'vert';if(Math.max(r,g,b)-Math.min(r,g,b)<16)return r<160?'gris':'cea';return'autre';};
   lignes.forEach(([a0,b0],li)=>{ const a=a0+dec, b=b0+dec, ya=Math.max(y0+2,a+2), yb=Math.min(H-1,a+hl-3); let k=0; if(yb-ya<hl*.45){ hors.push(li); return; } const coupe=ya-(a+2)>2||a+hl-3-yb>2; /* ligne en partie cachée : à vérifier */
-    while(k<J.length){ const xg=J[k].x-pas/2, ci=x=>fond(x+pas*.1,ya+hl*.2,x+pas*.9,yb-hl*.2), F=ci(xg), G=genre(F); let f=k;
-      if(G!=='blanc'&&G!=='rouge'&&G!=='jaune') while(f+1<J.length){ const xe=J[f].x+pas/2; if(dist(ci(xe),F)>16) break; let n=0,t=0; for(let x=Math.round(xe)-3;x<=Math.round(xe)+3;x++)for(let y=Math.round(ya+hl*.3);y<yb-hl*.3;y++){t++;if(dist(at(x,y),F)<30)n++;} if(n/t<.9) break; f++; }
+    while(k<J.length){ const xg=J[k].x-pas/2, ci=x=>teinte(x+pas*.1,ya+hl*.2,x+pas*.9,yb-hl*.2), F=ci(xg), G=genre(F); let f=k;
+      if(G!=='blanc'&&!HEURES.includes(G)) while(f+1<J.length){ const xe=J[f].x+pas/2; if(dist(ci(xe),F)>16) break; let n=0,t=0; for(let x=Math.round(xe)-3;x<=Math.round(xe)+3;x++)for(let y=Math.round(ya+hl*.3);y<yb-hl*.3;y++){t++;if(dist(at(x,y),F)<30)n++;} if(n/t<.9) break; f++; }
       cases.push({li,k,f,F,G,coupe,xg,xd:J[f].x+pas/2,ya,yb}); k=f+1; }
     if(b-a>hl*1.5) for(let k=0;k<J.length;k++){ const xg=J[k].x-pas/2, y=a+hl, F=fond(xg+pas*.12,y+2,xg+pas*.88,Math.min(b,y+hl)-3), G=genre(F); let r=0,t=0; for(let yy=Math.round(y+3);yy<Math.min(b,y+hl,H)-4;yy+=2)for(let x=Math.round(xg+pas*.15);x<xg+pas*.85;x+=2){t++;const c=at(x,yy);if(c[0]>c[1]+45&&c[0]>c[2]+45)r++;} if(r/t>.5) cases.push({li,k,f:k,F,G:'extra',xg,xd:J[k].x+pas/2,ya:y+2,yb:Math.min(b,y+hl,H)-3}); }
   });
   /* on serre la vignette sur la pastille de couleur (le texte touche ses bords) */
   const serre=c=>{ if(c.G==='blanc'||c.G==='extra') return [c.xg+2,c.ya,c.xd-2,c.yb]; const ok=(x,y)=>dist(at(Math.min(W-1,Math.max(0,Math.round(x))),Math.min(H-1,Math.round(y))),c.F)<40; let y1=c.ya-3,y2=c.yb+2; const pl=y=>{let n=0,t=0;for(let x=c.xg+4;x<c.xd-4;x+=1){t++;if(ok(x,y))n++;}return n/t;}; while(y1<c.yb&&pl(y1)<.25)y1++; while(y2>y1&&pl(y2)<.25)y2--; if(y2-y1<hl*.55){y1=c.ya-1;y2=c.yb;} return [c.xg+1,y1+1,c.xd-1,y2]; };
-  const heures=cases.filter(c=>c.G==='rouge'||c.G==='jaune'), autres=cases.filter(c=>c.G!=='rouge'&&c.G!=='jaune');
+  const aH=c=>HEURES.includes(c.G)||c.G==='moutarde'&&c.f===c.k; /* une seule case moutarde peut être un jaune un peu terne */
+  const heures=cases.filter(aH), autres=cases.filter(c=>!aH(c));
   const vi=(c,z)=>{const [a,b,e,f]=serre(c);return vignette(a-(z||0),b,e+(z||0),f,c.F);};
-  const bon=(t,c)=>{ let s=t.replace(/[^\d]/g,''); if(s.length===17&&s[0]==='1') s=s.slice(1); if(s.length!==16&&s.length!==8) return null; const h=s.match(/\d{4}/g).map(x=>[+x.slice(0,2),+x.slice(2)]); if(h.some(([a,b])=>a<6||a>22||b%15)) return null; const m=h.map(([a,b])=>a*60+b); if(m.some((v,i)=>i&&v<=m[i-1])) return null; if(m.length===4&&(m[2]-m[1]>150||m[2]-m[1]<30)) return null; if(m[m.length-1]-m[0]>720||m[m.length-1]-m[0]<180) return null; if(c.G==='rouge'?m[0]<600:m[0]>690) return null; const p=s.match(/\d{4}/g); return p.length===4?`${p[0]}-${p[1]}/${p[2]}-${p[3]}`:`${p[0]}-${p[1]}`; };
-  const essais=[{},{},{}], lus=heures.map(()=>[]);
+  /* un horaire n'est retenu que s'il est plausible. Le bord de la pastille est parfois lu comme un chiffre : on cherche l'horaire à l'intérieur du texte */
+  const plaus=(s,c)=>{ const p=s.match(/\d{4}/g), h=p.map(x=>[+x.slice(0,2),+x.slice(2)]); if(h.some(([a,b])=>a<6||a>22||b%15||b>45)) return null; const m=h.map(([a,b])=>a*60+b); if(m.some((v,i)=>i&&v<=m[i-1])) return null; if(m.length===4&&(m[2]-m[1]>150||m[2]-m[1]<30)) return null; if(m[m.length-1]-m[0]>720||m[m.length-1]-m[0]<180) return null; if(c.G==='rouge'&&m[0]<600||(c.G==='jaune'||c.G==='moutarde')&&m[0]>690) return null; return p.length===4?`${p[0]}-${p[1]}/${p[2]}-${p[3]}`:`${p[0]}-${p[1]}`; };
+  const bon=(t,c)=>{ const u=t.replace(/\s/g,''), q=u.match(/(\d{4})[-—–:]+(\d{4})[\/\\|]+(\d{4})[-—–:]+(\d{4})/), v=q&&plaus(q.slice(1).join(''),c); if(v) return v;
+    const s=t.replace(/\D/g,''); if(s.length===8) return plaus(s,c); if(s.length<16||s.length>22) return null; const l=new Set(); for(let i=0;i+16<=s.length;i++){ const w=plaus(s.slice(i,i+16),c); if(w) l.add(w); } return l.size===1?[...l][0]:null; };
+  const VOC=[['REPOS','repos'],['FERI','ferie'],['FERIE','ferie'],['CEA','cadre'],['CONGES','absent'],['RECDIM','absent'],['HORCTR','absent'],['ABSENT','absent'],['ABSEN','absent']];
+  const mot=t=>{ const s=nu(t).replace(/[^A-Z0-9]/g,''); if(s.length<3||/\d{4}/.test(s)) return null; let b=null; VOC.forEach(([m,st])=>{const e=lev(s,m)/m.length;if(!b||e<b[1])b=[st,e];}); return b[1]<=.4?b[0]:null; };
+  const lus=heures.map(()=>[]);
   for(let e=0;e<3;e++){ const idx=heures.map((c,i)=>i).filter(i=>!lus[i].some(t=>bon(t,heures[i]))); if(!idx.length) break; const r=await lire(idx.map(i=>vi(heures[i],e===1?-1:e===2?2:0)),{liste:e===2?'':'0123456789-/: '},e?'Vérification des horaires':'Lecture des horaires'); idx.forEach((i,k)=>lus[i].push(r[k])); }
   const tx=await lire(autres.map(c=>vi(c)),{},'Lecture des repos et absences');
   /* case encore illisible : l'horaire le plus proche parmi ceux du tableau, marqué à vérifier */
   const sur=heures.map((c,i)=>lus[i].map(t=>bon(t,c)).find(Boolean)), connus=[...new Set([...sur.filter(Boolean),'0900-1300/1400-1700','0900-1215/1315-1700','1215-1315/1415-2015','1215-1400/1500-2015','1215-1330/1430-2015','1100-1400/1500-1900'])];
-  heures.forEach((c,i)=>{ if(sur[i]){c.v=lireCase(sur[i]);return;} let b=null; lus[i].forEach(t=>connus.forEach(k=>{if(!bon(k,c))return;const e=lev(t.replace(/\D/g,''),k.replace(/\D/g,''));if(!b||e<b[1])b=[k,e];})); const court=(lus[i][0]||'').replace(/^\D+/,'').match(/^\d{4}/);
+  heures.forEach((c,i)=>{ if(sur[i]){c.v=lireCase(sur[i]);return;} const w=lus[i].map(mot).find(Boolean); if(w||c.G==='moutarde'){c.v={st:w||'absent',exact:true,raw:'',...(w||!lus[i].some(t=>/\d{4}/.test(t))?{}:{doute:true})};return;} /* un mot dans une case d'horaires : repos, férié, absent */ let b=null; lus[i].forEach(t=>connus.forEach(k=>{if(!bon(k,c))return;const e=lev(t.replace(/\D/g,''),k.replace(/\D/g,''));if(!b||e<b[1])b=[k,e];})); const court=(lus[i][0]||'').replace(/^\D+/,'').match(/^\d{4}/);
     if(b&&b[1]<=5) c.v={...lireCase(b[0]),doute:true}; else if(court&&bon(court[0]+'2300',{G:c.G})) c.v=lireCase(court[0]+'-'); else c.v={...lireCase(c.G==='rouge'?'1215-':'0900-'),doute:true}; });
-  const VOC=[['REPOS','repos'],['FERI','ferie'],['FERIE','ferie'],['CEA','cadre'],['CONGES','absent'],['RECDIM','absent'],['HORCTR','absent'],['ABSENT','absent'],['ABSEN','absent']];
   autres.forEach((c,i)=>{ const t=nu(tx[i]).replace(/[^A-Z0-9]/g,''); if(c.G==='extra'){c.x=tx[i];return;} if(c.G==='blanc'&&t.length<3) return; const s=nu(tx[i]).replace(/[^\dA-Z]/g,''); if(/\d{8}/.test(s)){ const h=bon(tx[i],{G:'jaune'})||bon(tx[i],{G:'rouge'}); if(h){c.v=lireCase(h);return;} }
     let b=null; VOC.forEach(([m,st])=>{const e=lev(t,m)/m.length;if(!b||e<b[1])b=[st,e];}); const net=b&&b[1]<=.4, st=net?b[0]:c.G==='repos'?'repos':c.G==='ferie'?'ferie':c.G==='cea'?'cadre':'absent'; c.v={st,exact:true,raw:''}; if(!net&&(c.G==='autre'||c.G==='blanc'||/\d{4}/.test(s))) c.v.doute=true; });
 
   const mt=new Date(), R={edition:iso(mt)+' '+mt.toTimeString().slice(0,5),debut:J[0].d,fin:J[J.length-1].d,site:'',capture:true,gens:{},cases:{},notes:{},mentions:{},doutes:0};
-  const ids=lignes.map((_,i)=>{ const n=noms[i].replace(/[|_\[\]{}]/g,' ').replace(/\s*\(.*$/,'').replace(/[^\p{L}' -]/gu,'').replace(/\s+/g,' ').trim(); if((n.match(/\p{L}/gu)||[]).length<4) return null; const id=n.toUpperCase(); let mm=nu(mets[i]).replace(/[^A-Z ]/g,'').trim(), b=null; ['CC ALT','CC PRO','CC','RB ADJ','RB','ALD'].forEach(v=>{const e=lev(mm,v);if(!b||e<b[1])b=[v,e];}); if(!b||b[1]>2)b=['']; R.gens[id]={id,nom:n,prenom:lirePrenom(n),metier:metier(b[0])}; R.cases[id]={}; return id; });
+  const ids=lignes.map((_,i)=>{ const cp=/(\.\s?\.|…)/.test(noms[i])&&!/\(/.test(noms[i]), n=noms[i].replace(/[|_\[\]{}]/g,' ').replace(/\s*\(.*$/,'').replace(/[^\p{L}' -]/gu,'').replace(/\s+/g,' ').trim(); if((n.match(/\p{L}/gu)||[]).length<4) return null; const id=n.toUpperCase(); let mm=nu(mets[i]).replace(/[^A-Z ]/g,'').trim(), b=null; ['CC ALT','CC PRO','CC','RB ADJ','RB','ALD'].forEach(v=>{const e=lev(mm,v);if(!b||e<b[1])b=[v,e];}); if(!b||b[1]>2)b=['']; R.gens[id]={id,nom:n,prenom:cp?complet(lirePrenom(n)):lirePrenom(n),metier:metier(b[0]),...(cp?{coupe:1}:{})}; R.cases[id]={}; return id; });
   cases.forEach(c=>{ const id=ids[c.li]; if(!id) return; if(c.x!=null){ const h=c.x.match(/(\d\d)[.,:h ]?(\d\d)\D+(\d\d)[.,:h ]?(\d\d)/), v=h?+h[1]*60+ +h[2]:null; R.notes[J[c.k].d]={ferme:v>=600&&v<=1260&&v%15===0?v:null,raw:c.x}; return; } if(c.v&&c.coupe&&c.v.st==='travail') c.v.doute=true; if(c.v) for(let k=c.k;k<=c.f;k++){R.cases[id][J[k].d]=c.v;if(c.v.doute)R.doutes++;} });
   hors.forEach(li=>{ if(ids[li]){ delete R.gens[ids[li]]; delete R.cases[ids[li]]; } }); R.decalage=dec; R.illisibles=ids.filter((x,i)=>!x&&!hors.includes(i)).length;
   if(!Object.keys(R.gens).length) throw new Error('capture');
   return R;
 }
-/* un nom lu à une ou deux lettres près est la même personne que dans un tableau déjà chargé */
-function rapprocher(R,tables){ const connus=new Set(tables.flatMap(t=>Object.keys(t.gens))); for(const id of Object.keys(R.gens)){ if(connus.has(id)) continue; const k=[...connus].map(c=>[c,lev(nu(c),nu(id))]).sort((a,b)=>a[1]-b[1])[0]; if(k&&k[1]<=2&&!R.gens[k[0]]){ const src=tables.find(t=>t.gens[k[0]]).gens[k[0]]; R.gens[k[0]]=src; R.cases[k[0]]=R.cases[id]; delete R.gens[id]; delete R.cases[id]; } } return R; }
+/* la colonne des noms peut être étroite : « ISABE... ». On complète le prénom s'il n'y a qu'une possibilité */
+const PRENOMS='Abdelkader Abdelkarim Abdelkrim Abdellah Adrien Alexandra Alexandre Alexia Alexis Alice Aline Amandine Amélie Anaïs Andréa Angélique Anthony Antoine Arnaud Arthur Audrey Aurélie Aurélien Axelle Bastien Baptiste Benjamin Benoît Bérénice Bernard Bertrand Brigitte Bruno Bryan Camille Carole Caroline Catherine Cécile Cédric Céline Charlène Charlotte Christelle Christian Christine Christophe Claire Clara Claude Clémence Clément Corinne Cyril Damien Daniel Danièle David Delphine Denis Didier Dominique Dorian Élodie Émilie Emma Emmanuel Emmanuelle Enzo Éric Estelle Étienne Eva Fabien Fabienne Fabrice Farid Fatima Fatiha Florence Florent Florian Franck François Françoise Frédéric Gabriel Gaëlle Gaëtan Geoffrey Géraldine Gilles Giovanni Grégory Guillaume Hélène Hervé Hugo Ibrahim Inès Isabelle Ismaël Jacques Jean Jennifer Jérémy Jérôme Jessica Joël Jonathan Jordan Joseph Julie Julien Juliette Justine Karim Karima Karine Kévin Khadija Laetitia Laura Laurence Laurent Laurie Lauryne Léa Lionel Lisa Loïc Louis Lucas Lucie Ludovic Lydie Magali Manon Marc Margaux Marie Marine Marion Martin Martine Mathias Mathieu Mathilde Mathis Matthieu Maxime Mélanie Mélissa Michaël Michel Mickaël Mohamed Morgane Mustapha Nabil Nabila Nadège Nadia Nadine Nathalie Nicolas Noémie Océane Olivier Ophélie Pascal Pascale Patrice Patricia Patrick Pauline Philippe Pierre Quentin Rachid Raphaël Rémi Renaud Richard Robin Romain Romane Roxane Sabrina Samuel Sandra Sandrine Sarah Sébastien Séverine Simon Solène Sonia Sophie Stéphane Stéphanie Steven Sylvain Sylvie Théo Thierry Thomas Tiffany Tristan Valentin Valérie Vanessa Véronique Victor Vincent Virginie William Xavier Yann Yannick Yasmine Yohan Youssef Yves Zoé'.split(' ');
+function complet(p){ const k=nu(p); if(k.length<3) return p; const c=[...new Set([...Object.keys(CONF.surnoms||{}),...Object.keys(CONF.caisse||{})])].filter(x=>nu(x).startsWith(k)), l=PRENOMS.filter(x=>nu(x).startsWith(k)), e=l.find(x=>nu(x)===k); if(c.length===1) return lirePrenom('X '+c[0]); return e||(l.length===1?l[0]:p); }
+/* même personne si le nom est le même à une ou deux lettres près, ou si l'un est le début coupé de l'autre */
+function rapprocher(R,tables){ const G={}; tables.forEach(t=>Object.assign(G,t.gens)); const connus=Object.keys(G), debut=(a,b)=>a.length>=8&&/ \S{2}/.test(a)&&b.length>=a.length&&lev(nu(a),nu(b.slice(0,a.length)))<=1;
+  for(const id of Object.keys(R.gens)){ if(G[id]) continue; const g=R.gens[id]; let k=connus.map(c=>[c,lev(nu(c),nu(id))]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0];
+    if(!k){ const l=connus.filter(c=>g.coupe&&debut(id,c)||G[c].coupe&&debut(c,id)); if(l.length===1) k=l[0]; }
+    if(!k||R.gens[k]) continue; R.gens[k]=!R.capture||G[k].coupe&&!g.coupe?{...g,id:k}:G[k]; /* le PDF donne toujours le nom complet et exact */ if(R.mentions&&R.mentions[id]){ R.mentions[k]=R.mentions[id]; delete R.mentions[id]; } R.cases[k]=R.cases[id]; delete R.gens[id]; delete R.cases[id]; } return R; }
 /* ============================================================
    MOTEUR 4 : un planning entier dans un lien
    Tout est après le « # » : le navigateur ne l'envoie pas au serveur.
@@ -800,7 +818,7 @@ async function deposer(files){
   const lus=[], rates=[]; let oeil=null;
   try{ for(const f of files) try{
       if(img(f)){ if(!oeil){ await pas('Préparation de la lecture, plus longue la première fois',0,1); try{ oeil=await lecteurImage(); }catch(e){ throw new Error(e.message==='ocr'?'ocr':'lib'); } } const x=rapprocher(await lireCapture(f,oeil.lire,pas),S.demo?lus:S.tables.concat(lus)); x.id=nouvId(); lus.push(x); await garderImage(x.id,f); }
-      else { let pj; try{ pj=await lib(); }catch(_){ throw new Error('lib'); } const x=await lirePDF(new Uint8Array(await f.arrayBuffer()),pj,(p,n)=>pas(`Lecture de la page ${p} sur ${n}`,p,n)); x.id=nouvId(); lus.push(x); await garderImage(x.id,f,pj); }
+      else { let pj; try{ pj=await lib(); }catch(_){ throw new Error('lib'); } const x=rapprocher(await lirePDF(new Uint8Array(await f.arrayBuffer()),pj,(p,n)=>pas(`Lecture de la page ${p} sur ${n}`,p,n)),S.demo?lus:S.tables.concat(lus)); x.id=nouvId(); lus.push(x); await garderImage(x.id,f,pj); }
     }catch(e){ console.error(e); rates.push(ERR[e.message]?e.message:img(f)?'capture':'format'); } } finally { if(oeil) oeil.fin(); occupe=false; }
   L.hidden=true; L.querySelector('i').style.width=0; $('#fichier').value=''; if(D.open) D.close();
   if(!lus.length){ echec(ERR[rates[0]]); return; }
@@ -812,9 +830,9 @@ async function deposer(files){
   const site=lus.map(l=>l.site).find(Boolean); S.tables=S.tables.filter(t=>(!site||!t.site||t.site===site)&&!lus.some(l=>!l.capture&&!t.capture&&l.debut===t.debut&&l.fin===t.fin)).concat(lus); H=[]; ote=null; menage();
   /* mise à jour d'un planning déjà chargé : on reste sur le jour affiché, et les cases qui ont changé l'emportent sur les retouches */
   const chg=avant?majOv(avant,fusionner(S.tables)):null, dans=d=>d&&lus.some(x=>x.debut<=d&&d<=x.fin), a=auj(); ouvrir(dans(vuJ)?vuJ:dans(a)?a:lus[lus.length-1].debut);
-  const q=lus[lus.length-1], nj=Math.round((dIso(q.fin)-dIso(q.debut))/864e5)+1, dts=lus.reduce((s,x)=>s+(x.doutes||0),0);
+  const q=lus[lus.length-1], nj=Math.round((dIso(q.fin)-dIso(q.debut))/864e5)+1, dts=lus.reduce((s,x)=>s+(x.doutes||0),0); const ill=lus.reduce((s,x)=>s+(x.illisibles||0),0);
   const mj=chg&&dans(vuJ)?`Planning mis à jour, ${chg.length?`${chg.length} changement${chg.length>1?'s':''} : ${chg.slice(0,3).join(', ')}${chg.length>3?'…':''}`:'aucun changement'}`:'';
-  toast(`${mj||`${q.capture?'Capture lue':'Tableau lu'} : ${Object.keys(q.gens).length} personnes, ${nj} jour${nj>1?'s':''}`}${dts?`, ${dts} case${dts>1?'s':''} à vérifier`:''}${rates.length?`. ${rates.length} fichier non reconnu`:''}`);
+  toast(`${mj||`${q.capture?'Capture lue':'Tableau lu'} : ${Object.keys(q.gens).length} personnes, ${nj} jour${nj>1?'s':''}`}${dts?`, ${dts} case${dts>1?'s':''} à vérifier`:''}${ill?`. ${ill} nom${ill>1?'s':''} illisible${ill>1?'s':''} : vérifie qu’il ne manque personne`:''}${rates.length?`. ${rates.length} fichier non reconnu`:''}`);
 }
 /* cases différentes entre deux versions du tableau : renvoie « Prénom, mar. 29 » et retire les retouches devenues fausses */
 function majOv(av,ap){ const r=[], cle=c=>c&&(c.st==='travail'||c.st==='cadre'||c.st==='inconnu')?cleCase(c):''; /* repos ou absence : même effet */
