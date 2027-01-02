@@ -118,7 +118,7 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 .sheet .acc button{display:flex;width:100%;gap:18px;align-items:baseline;border-top:2px solid #000;padding:9px 0;min-height:48px}.sheet .acc time{font-size:17px;flex:0 0 132px;white-space:nowrap}.sheet .acc b{font-size:25px;line-height:1.1;letter-spacing:-.02em}@media(hover:hover){.sheet button:hover{background:#000;color:#fff;box-shadow:0 0 0 4px #000}}.sheet .vide b{background:#fff;color:var(--r);padding:2px 8px;font-size:19px}
 .sheet .dr{padding:18px 26px;display:grid;gap:26px;align-content:start}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
 .lg{display:flex;gap:10px;border-top:1px solid var(--g2);padding:6px 0;font-size:15.5px}.lg>.n{flex:0 0 116px;white-space:nowrap;font-weight:700}.lg button{font-weight:400;min-height:24px}
-.ta{border-top:1px solid var(--g2);padding:6px 0;display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.3}.sheet .ta{font-size:16.5px;padding:10px 0}.sheet .dr h3{font-size:22px}.ta span:last-child{text-align:right;flex:none}.ta button{font-weight:700;min-height:24px}
+.ta small{display:block;font-size:13px;color:var(--g3)}.ta{border-top:1px solid var(--g2);padding:6px 0;display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.3}.sheet .ta{font-size:16.5px;padding:10px 0}.sheet .dr h3{font-size:22px}.ta span:last-child{text-align:right;flex:none}.ta button{font-weight:700;min-height:24px}
 .aide{max-width:1180px;margin:12px auto 0;color:var(--g3);font-size:15px}
 @media screen and (max-width:960px){.sheet,.sheet header{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.rt{padding:12px 12px 0}.sheet .vl{text-align:left}.live{width:100%;justify-content:center;min-height:50px}.sheet h2,#v-frise h2{font-size:24px!important}.tj .fl{width:40px;height:42px}#notes{padding-inline:14px}.tjd{padding-inline:12px}#v-feuille{padding:10px}.sheet{grid-template-columns:minmax(0,1fr)}.sheet .acc,.sheet .dr{padding-inline:16px}.sheet header>div{padding-inline:16px}.duo{grid-template-columns:minmax(0,1fr)}.sheet header{grid-template-columns:minmax(0,1fr);gap:12px}.eqh{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:minmax(0,1fr)}.eqh .lg{display:block}.eqh .lg>.n{display:block;font-size:15px}}
 </style>
@@ -559,7 +559,12 @@ const TACHES=[
   {k:'f1',g:'Fermeture',t:'Fermeture caisse et e‑recharge',tit:1},
   {k:'f2',g:'Fermeture',t:'Collecte'},
   {k:'f3',g:'Fermeture',t:'Qualif RDV fermeture'},
+  /* toujours à la fin : les liens partagés repèrent les tâches par leur rang */
+  {k:'i1',g:'Journée'},{k:'i2',g:'Journée'},
 ];
+/* INVENTAIRES TOURNANTS, par jour de la semaine (0 = dimanche, rien de prévu) : [quoi, famille DSTAR] */
+const INVENT={1:['Airbox et SIM','220 / 530'],2:['Livebox et décodeur','501 / 502'],3:['mobiles','200'],4:['fixes et montres connectées','11 / 239'],5:['Livebox et décodeur','501 / 502'],6:['mobiles','200']};
+const tachesDu=(date,ov)=>{ const x=INVENT[dIso(date).getDay()], sans=!x||(ov.fige&&!(ov.taches&&ov.taches.i1)); return TACHES.filter(d=>!sans||d.k[0]!=='i').map(d=>d.k==='i1'?{...d,t:`Inventaire ${x[0]}`,n:`DSTAR ${x[1]}`}:d.k==='i2'?{...d,t:'Inventaire ZAGG'}:d); };
 /* EFFORT ÉLEVÉ : contrôle visuel, pré-collecte, sécurisation et livraison (jm = le matin, js = le soir), collecte. Une seule par personne si possible.
    Cela sert uniquement à la répartition automatique : ce n'est jamais affiché. */
 const POIDS={o1:1,o2:3,o3:1,o4:1,o5:3,jm:3,js:3,j2:1,f1:1,f2:3,f3:1}, EFFORT=['o2','o5','jm','js','f2'];
@@ -581,7 +586,9 @@ function calculTaches(gens,tours,graine){
     while(mieux){ mieux=false; for(const k of K){ for(const p of choix[k]){ const a=q[k]; if(a===p.id) continue; q[k]=p.id; const d=cout(q); if(d<c-1e-9){c=d;mieux=true;} else q[k]=a; }
       for(const z of K){ const a=q[k],b=q[z]; if(a===b||!choix[k].some(p=>p.id===b)||!choix[z].some(p=>p.id===a)) continue; q[k]=b;q[z]=a; const d=cout(q); if(d<c-1e-9){c=d;mieux=true;} else {q[k]=a;q[z]=b;} } } }
     if(c<bc-1e-9){bc=c;best={...q};} }
-  const out={}; for(const k of K) if(k!=='jm'&&k!=='js') out[k]=[best[k]]; out.j1=[best.jm,best.js].filter((x,i,l)=>l.indexOf(x)===i); return out;
+  const out={}; for(const k of K) if(k!=='jm'&&k!=='js') out[k]=[best[k]]; out.j1=[best.jm,best.js].filter((x,i,l)=>l.indexOf(x)===i);
+  /* inventaires : en dernier, pour les deux personnes les moins chargées */
+  const ch={}; for(const k of K) ch[best[k]]=(ch[best[k]]||0)+POIDS[k]; const ri=hasard(graine+'i'), l=pr.map(p=>[(ch[p.id]||0)+(ret.has(p.id)?3:0)+ri()*.5,p.id]).sort((a,b)=>a[0]-b[0]); out.i1=[l[0][1]]; out.i2=[(l[1]||l[0])[1]]; return out;
 }
 
 /* durées à comparer : deux petits morceaux d'une même personne comptent comme un seul tour */
@@ -594,7 +601,7 @@ function planDuJour(T,date,ov,surnoms,caisse){
   const tv=ov.tours?null:toursVoulus(gens,plage,g,ov.courts||(ov.duree&&ov.duree<60)?2:0), tours=(ov.tours||tv.tours).map(t=>({...t}));
   tours.forEach(t=>{ if(t.qui&&!(par[t.qui]&&par[t.qui].la)) t.qui=null; });
   poserPauses(gens,tours);
-  const auto=calculTaches(gens,tours,g), va=l=>(l||[]).filter(i=>par[i]&&par[i].la), taches=TACHES.map(d=>{const m=va(ov.taches&&ov.taches[d.k]);return {...d,qui:m.length||ov.fige?m:va(auto[d.k])};});
+  const auto=calculTaches(gens,tours,g), va=l=>(l||[]).filter(i=>par[i]&&par[i].la), taches=tachesDu(date,ov).map(d=>{const m=va(ov.taches&&ov.taches[d.k]);return {...d,qui:m.length||ov.fige?m:va(auto[d.k])};});
   const A=[], note=T.notes[date];
   if(note) A.push({n:'info',m:note.ferme!=null?`Le tableau de service annonce une fermeture à ${fmt(note.ferme)}.`:'Le tableau de service signale une fermeture ce jour-là, sans heure lisible. Vérifie l’heure de fin d’accueil.'});
   if(la.length&&plage){
@@ -940,7 +947,7 @@ function rendre(){
 const grp=(l,f)=>{const m=new Map();l.forEach(p=>{const k=f(p);m.set(k,(m.get(k)||[]).concat(p));});return [...m];};
 const bP=p=>`<button data-a="gens" data-id="${X(p.id)}">${X(p.prenom)}</button>`;
 const bT=t=>t.qui.length?t.qui.map((q,i)=>`<button data-a="tache" data-tk="ta" data-id="${X(q)}" data-k="${t.k}" data-i="${i}">${X(nomDe(q))}</button>`).join('<br>'):`<button data-a="tache" data-tk="ta" data-id="" data-k="${t.k}" data-i="0">À choisir</button>`;
-const lt=g=>P.taches.filter(t=>t.g===g).map(t=>`<div class="ta"><span>${t.t}</span><span>${bT(t)}</span></div>`).join('');
+const lt=g=>P.taches.filter(t=>t.g===g).map(t=>`<div class="ta"><span>${t.t}${t.n?`<small>${t.n}</small>`:''}</span><span>${bT(t)}</span></div>`).join('');
 
 const ouvertLe=d=>equipeDuJour(T,d,S.ov[d],S.noms).some(p=>p.la);
 function voisin(n){ let d=addJ(S.date,n); while(d>=T.debut&&d<=T.fin){ if(ouvertLe(d)) return d; d=addJ(d,n); } return null; }
@@ -956,7 +963,7 @@ function dlgCalendrier(m){
   boite(`<h2 id="dt">Choisir un jour</h2><div class="tj" style="margin:12px 0 8px"><b style="flex:1;font-size:20px">${nom} ${y}</b><button class="fl" data-a="mois" data-m="${pm}" ${iso(p)<=T.debut?'disabled':''} aria-label="Mois précédent">‹</button><button class="fl" data-a="mois" data-m="${sm}" ${fm>=T.fin?'disabled':''} aria-label="Mois suivant">›</button></div><div class="mois">${SEMJ}${c}</div>${auj()>=T.debut&&auj()<=T.fin&&S.date!==auj()?`<div class="pied"><button class="btn" data-a="jour" data-d="${auj()}">Aujourd’hui</button></div>`:''}`); }
 const NOMV={feuille:['La feuille','L’essentiel de la journée, à imprimer'],frise:['La frise','Toute l’équipe sur une ligne de temps'],direct:['Le direct','Qui est à l’accueil maintenant']};
 /* version affichée en bas de page et dans le menu, comparée à celle qui est en ligne */
-const VER=34, VDAT='2026-12-31T01:31', dV=d=>{const [j,h]=d.split('T'), [,m,k]=j.split('-'); return `${+k===1?'1er':+k} ${MOIS[m-1]} à ${h.replace(':','h')}`;}; let ENL=null, vuV=0;
+const VER=35, VDAT='2027-01-02T09:13', dV=d=>{const [j,h]=d.split('T'), [,m,k]=j.split('-'); return `${+k===1?'1er':+k} ${MOIS[m-1]} à ${h.replace(':','h')}`;}; let ENL=null, vuV=0;
 const txV=()=>`<span>Version ${VER}, publiée le ${dV(VDAT)}</span>${!ENL?'':ENL.v>VER?` <b>La version ${+ENL.v} est en ligne.</b> <button data-a="recharger">Mettre à jour</button>`:' <span class="ajr">✓ À jour</span>'}`;
 const ecrisV=()=>$$('.vers').forEach(e=>e.innerHTML=txV());
 async function verifV(){ if(Date.now()-vuV<6e4) return; vuV=Date.now(); const bs=window.VB_BASE||(/^https?:/.test(location.protocol)&&!window.claude&&self===top?new URL('.',location.href).href:''); if(!bs) return;
@@ -1119,7 +1126,7 @@ function dlgTableau(){ if(!T){ $('#fichier').click(); return; }
   D.querySelectorAll('.vig').forEach(async v=>{ const o=await lireImg(v.dataset.img); if(o&&v.isConnected){ v.textContent=''; v.style.backgroundImage=`url(${o.u})`; } }); }
 /* ---------- partage ---------- */
 function message(){ const n=q=>q.map(nomDe).join(' et ')||'à choisir';
-  return [`${RECU&&RECU.modif?'Planning mis à jour, ':'Planning du '}${jourLong(P.date)}`,'','ÉQUIPE',...groupesEquipe().map(([k,l,v])=>`${k}${v?`, ${v}`:''} : ${l.map(p=>p.prenom).join(', ')}`),'','ACCUEIL',...P.tours.map(t=>`${fmt(t.s)} – ${fmt(t.e)} : ${t.qui?nomDe(t.qui):'à pourvoir'}`),...(texteOcc()?[texteOcc()]:[]),...['Ouverture','Journée','Fermeture'].flatMap(g=>['',g.toUpperCase(),...P.taches.filter(t=>t.g===g).map(t=>`${t.t} : ${n(t.qui)}`)])].join('\n'); }
+  return [`${RECU&&RECU.modif?'Planning mis à jour, ':'Planning du '}${jourLong(P.date)}`,'','ÉQUIPE',...groupesEquipe().map(([k,l,v])=>`${k}${v?`, ${v}`:''} : ${l.map(p=>p.prenom).join(', ')}`),'','ACCUEIL',...P.tours.map(t=>`${fmt(t.s)} – ${fmt(t.e)} : ${t.qui?nomDe(t.qui):'à pourvoir'}`),...(texteOcc()?[texteOcc()]:[]),...['Ouverture','Journée','Fermeture'].flatMap(g=>['',g.toUpperCase(),...P.taches.filter(t=>t.g===g).map(t=>`${t.t}${t.n?` (${t.n})`:''} : ${n(t.qui)}`)])].join('\n'); }
 async function copier(t,ok){ try{ await navigator.clipboard.writeText(t); }catch(_){ const a=document.createElement('textarea'); a.value=t; (D.open?D:document.body).append(a); a.select(); let r=false; try{r=document.execCommand('copy');}catch(_){} a.remove(); if(!r){ D.close(); toast('La copie est bloquée ici. Sélectionne le texte à la main.'); return false; } } D.close(); toast(ok); return true; }
 function dessin(){
   const W=1754,Hh=1240,c=document.createElement('canvas'); c.width=W;c.height=Hh; const g=c.getContext('2d'); const F=(s,b)=>g.font=`${b?'bold ':''}${s}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
@@ -1132,7 +1139,7 @@ function dessin(){
   let ye=(Y-he)/2+27; rangs.forEach((n,r)=>{[0,1].forEach(c=>{const b=blocs[c*mi+r];if(!b)return;const x=790+c*475;F(24,1);g.fillStyle='#ff7900';tx(b[0],x,ye);if(b[2]){F(21);g.fillStyle='#ccc';tx(b[2],x,ye+28);}F(25);g.fillStyle='#fff';b[1].forEach((l,i)=>tx(l,x+182,ye+i*31,290));});ye+=n*31+9;});
   g.fillStyle='#000';F(40,1);tx('Accueil',50,Y+66); const y0=Y+92, p=Math.min(116,(Hh-y0-(texteOcc()?56:20))/Math.max(1,P.tours.length)); P.tours.forEach((t,i)=>{const y=y0+i*p;g.fillRect(50,y,640,3);F(28);tx(`${fmt(t.s)} – ${fmt(t.e)}`,50,y+p*.62);F(Math.min(48,p*.52),1);tx(t.qui?nomDe(t.qui):'À pourvoir',260,y+p*.64,430);});
   if(texteOcc()){ F(23); const yb=y0+P.tours.length*p; g.fillStyle='#000'; g.fillRect(50,yb,640,3); tx(texteOcc(),50,Math.min(Hh-14,yb+34),640); }
-  let z=Y+44; const pz=Math.min(76,(Hh-Y-250)/P.taches.length); ['Ouverture','Journée','Fermeture'].forEach(G=>{F(34,1);g.fillStyle='#000';tx(G,790,z+22);z+=40;P.taches.filter(t=>t.g===G).forEach(t=>{g.fillStyle='#ccc';g.fillRect(790,z,914,1.5);g.fillStyle='#000';F(26);tx(t.t,790,z+pz*.62);F(27,1);g.textAlign='right';tx(t.qui.map(nomDe).join(' et ')||'À choisir',1704,z+pz*.62,420);g.textAlign='left';z+=pz;});z+=22;});
+  let z=Y+44; const pz=Math.min(76,(Hh-Y-250)/P.taches.length); ['Ouverture','Journée','Fermeture'].forEach(G=>{F(34,1);g.fillStyle='#000';tx(G,790,z+22);z+=40;P.taches.filter(t=>t.g===G).forEach(t=>{g.fillStyle='#ccc';g.fillRect(790,z,914,1.5);g.fillStyle='#000';F(26);tx(t.t+(t.n?` (${t.n})`:''),790,z+pz*.62,620);F(27,1);g.textAlign='right';tx(t.qui.map(nomDe).join(' et ')||'À choisir',1704,z+pz*.62,420);g.textAlign='left';z+=pz;});z+=22;});
   return c;
 }
 /* téléphone : image et lien ensemble dans la feuille de partage (Messages, WhatsApp, Teams…).
